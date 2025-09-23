@@ -155,3 +155,73 @@
   font-weight: 600;
   margin-bottom: 12px;
 }
+
+/* Custom styles for login screen */
+.login-screen-content {
+  background-color: #fff;
+  width: 100vw;
+  height: 100vh;
+}
+
+.login-screen-logo {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.login-screen-logo img {
+  width: 230px;
+  height: auto;
+}
+
+.login-screen-title {
+  color: #002060 !important;
+  font-weight: 600;
+  text-align: center;
+}
+
+.login-button {
+  background-color: #002060 !important;
+  border-color: #002060 !important;
+  color: #fff !important;
+  height: 40px;
+  line-height: 40px;
+  width: 95%;
+  margin: 0;
+  border-radius: 4px;
+  padding: 0;
+  text-align: center;
+}
+
+.login-button:active,
+.login-button:hover {
+  background-color: #003399 !important;
+  border-color: #003399 !important;
+}
+
+.block-footer {
+  color: #ffc000;
+  text-align: center;
+}
+
+.list .item-input input {
+  border-color: #e2e2e2;
+  height: 40px;
+}
+
+.list .item-input input:focus {
+  border-color: #002060;
+}
+
+.help-text {
+  color: #002060;
+  text-align: center;
+}
+
+.login-button-container {
+  display: flex;
+  justify-content: center;
+}
+
+.forgot-password-container {
+  margin: 10px;
+}
