@@ -260,7 +260,13 @@
                         ".panel-left .accordion-item-toggle a"
                     );
                     anchors.forEach((a) => {
-                        if (a.textContent && a.textContent.trim() === "Admin") {
+                        if (
+                            a.textContent &&
+                            a.textContent
+                                .trim()
+                                .toLocaleUpperCase()
+                                .includes("ADMIN")
+                        ) {
                             const li = a.closest(".accordion-item");
                             if (li) li.style.display = "none";
                         }
