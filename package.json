@@ -14,7 +14,7 @@
     "start": "npm run dev",
     "dev": "npm run check && cross-env NODE_ENV=development vite",
     "build": "npm run check && cross-env NODE_ENV=production vite build",
-    "postinstall": "cpy --flat ./node_modules/framework7-icons/fonts/*.* ./src/fonts/ && cpy --flat ./node_modules/material-icons/iconfont/*.* ./src/fonts/"
+    "postinstall": "cpy --flat ./node_modules/framework7-icons/fonts/*.* ./src/assets/fonts/ && cpy --flat ./node_modules/material-icons/iconfont/*.* ./src/assets/fonts/"
   },
   "browserslist": [
     "IOS >= 15",
