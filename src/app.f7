@@ -249,18 +249,20 @@
     // Small DOM helper to hide admin menu items for Administrator role
     // This runs on initial load and when authUser is present in localStorage.
     try {
-        const userJson = localStorage.getItem('authUser');
+        const userJson = localStorage.getItem("authUser");
         if (userJson) {
             try {
                 const u = JSON.parse(userJson);
-                if (u && u.role && u.role === 'Administrator') {
+                if (u && u.role && u.role === "Administrator") {
                     // Find Admin accordion items by heading text and hide the section
                     // We keep this conservative: hide elements that contain 'Admin' text
-                    const anchors = document.querySelectorAll('.panel-left .accordion-item-toggle a');
-                    anchors.forEach(a => {
-                        if (a.textContent && a.textContent.trim() === 'Admin') {
-                            const li = a.closest('.accordion-item');
-                            if (li) li.style.display = 'none';
+                    const anchors = document.querySelectorAll(
+                        ".panel-left .accordion-item-toggle a"
+                    );
+                    anchors.forEach((a) => {
+                        if (a.textContent && a.textContent.trim() === "Admin") {
+                            const li = a.closest(".accordion-item");
+                            if (li) li.style.display = "none";
                         }
                     });
                 }
