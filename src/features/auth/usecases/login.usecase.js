@@ -38,7 +38,11 @@ export default class LoginUseCase {
                 } catch {
                     try {
                         if (token) localStorage.setItem("authToken", token);
-                        if (user) localStorage.setItem("authUser", JSON.stringify(user));
+                        if (user)
+                            localStorage.setItem(
+                                "authUser",
+                                JSON.stringify(user)
+                            );
                     } catch {
                         // ignore storage errors
                     }

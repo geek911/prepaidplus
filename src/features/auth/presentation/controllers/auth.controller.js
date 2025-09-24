@@ -229,7 +229,8 @@ export default class AuthController {
         } catch (err) {
             // On error, ensure the preloader and login dialog are closed
             try {
-                if (preloader && typeof preloader.close === "function") preloader.close();
+                if (preloader && typeof preloader.close === "function")
+                    preloader.close();
             } catch {
                 // ignore
             }
@@ -253,7 +254,8 @@ export default class AuthController {
             return;
         } finally {
             try {
-                if (preloader && typeof preloader.close === "function") preloader.close();
+                if (preloader && typeof preloader.close === "function")
+                    preloader.close();
             } catch {
                 // ignore
             }
@@ -291,7 +293,11 @@ export default class AuthController {
 
             // If no email in form, show a larger input dialog (if available)
             if (!email) {
-                if (this.app && this.app.dialog && typeof this.app.dialog.create === "function") {
+                if (
+                    this.app &&
+                    this.app.dialog &&
+                    typeof this.app.dialog.create === "function"
+                ) {
                     email = await new Promise((resolve) => {
                         const dialog = this.app.dialog.create({
                             title: "Reset password",
@@ -308,8 +314,13 @@ export default class AuthController {
                                     text: "Request",
                                     bold: true,
                                     onClick: () => {
-                                        const v = document.getElementById("forgot-email-input");
-                                        resolve(v && v.value ? v.value.trim() : null);
+                                        const v =
+                                            document.getElementById(
+                                                "forgot-email-input"
+                                            );
+                                        resolve(
+                                            v && v.value ? v.value.trim() : null
+                                        );
                                     },
                                 },
                             ],
@@ -317,11 +328,18 @@ export default class AuthController {
 
                         dialog.open();
                     });
-                } else if (this.app && this.app.dialog && typeof this.app.dialog.prompt === "function") {
+                } else if (
+                    this.app &&
+                    this.app.dialog &&
+                    typeof this.app.dialog.prompt === "function"
+                ) {
                     email = await new Promise((resolve) => {
-                        this.app.dialog.prompt("Enter your account email:", (value) => {
-                            resolve(value);
-                        });
+                        this.app.dialog.prompt(
+                            "Enter your account email:",
+                            (value) => {
+                                resolve(value);
+                            }
+                        );
                     });
                 } else {
                     email = window.prompt("Enter your account email:");
@@ -340,7 +358,11 @@ export default class AuthController {
             // create abort controller so user can cancel the network request
             let abortController = null;
 
-            if (this.app && this.app.dialog && typeof this.app.dialog.create === "function") {
+            if (
+                this.app &&
+                this.app.dialog &&
+                typeof this.app.dialog.create === "function"
+            ) {
                 requestDialog = this.app.dialog.create({
                     title: "Requesting password reset",
                     content:
@@ -356,7 +378,8 @@ export default class AuthController {
                                     // ignore
                                 }
                                 try {
-                                    if (abortController) abortController.abort();
+                                    if (abortController)
+                                        abortController.abort();
                                 } catch {
                                     // ignore abort errors
                                 }
@@ -369,8 +392,13 @@ export default class AuthController {
                 // If it's still running after 4s, update message to inform user
                 longTimeout = setTimeout(() => {
                     try {
-                        const msg = requestDialog.el.querySelector("#forgot-dialog-msg");
-                        if (msg) msg.textContent = "Still working — this may take a few more seconds.";
+                        const msg =
+                            requestDialog.el.querySelector(
+                                "#forgot-dialog-msg"
+                            );
+                        if (msg)
+                            msg.textContent =
+                                "Still working — this may take a few more seconds.";
                     } catch {
                         // ignore DOM errors
                     }
@@ -378,7 +406,12 @@ export default class AuthController {
             } else {
                 // fallback preloader
                 try {
-                    requestDialog = this.app && this.app.dialog && this.app.dialog.preloader("Requesting password reset...");
+                    requestDialog =
+                        this.app &&
+                        this.app.dialog &&
+                        this.app.dialog.preloader(
+                            "Requesting password reset..."
+                        );
                 } catch {
                     // ignore
                 }
@@ -393,12 +426,20 @@ export default class AuthController {
 
             let ok = false;
             try {
-                ok = await new ForgotPasswordUseCase(this.app).execute(email, { signal: abortController ? abortController.signal : undefined });
+                ok = await new ForgotPasswordUseCase(this.app).execute(email, {
+                    signal: abortController
+                        ? abortController.signal
+                        : undefined,
+                });
             } catch (err) {
                 // ensure cleanup on error
                 if (longTimeout) clearTimeout(longTimeout);
                 try {
-                    if (requestDialog && typeof requestDialog.close === "function") requestDialog.close();
+                    if (
+                        requestDialog &&
+                        typeof requestDialog.close === "function"
+                    )
+                        requestDialog.close();
                 } catch {
                     // ignore
                 }
@@ -424,7 +465,8 @@ export default class AuthController {
 
             if (longTimeout) clearTimeout(longTimeout);
             try {
-                if (requestDialog && typeof requestDialog.close === "function") requestDialog.close();
+                if (requestDialog && typeof requestDialog.close === "function")
+                    requestDialog.close();
             } catch {
                 // ignore close errors
             }

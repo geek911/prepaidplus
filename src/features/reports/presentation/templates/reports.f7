@@ -1,0 +1,92 @@
+<template>
+    <div class="page" data-name="reports" style="overflow: auto">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner">
+                <div class="left">
+                    <a
+                        href="#"
+                        class="link icon-only panel-open"
+                        data-panel="left"
+                        aria-label="Open navigation menu"
+                    >
+                        <i class="icon f7-icons if-not-md">menu</i>
+                        <i class="icon material-icons if-md">menu</i>
+                    </a>
+                </div>
+                <div class="title">Reports</div>
+                <div
+                    class="right"
+                    style="display: flex; align-items: center; gap: 8px"
+                >
+                    <a href="#" class="link icon-only" aria-label="Profile">
+                        <i class="icon f7-icons">person_crop_circle</i>
+                    </a>
+                    <button
+                        type="button"
+                        id="home-action-logout"
+                        class="button button-small"
+                        style="
+                            height: 34px;
+                            line-height: 18px;
+                            padding: 6px 8px;
+                            border-radius: 6px;
+                        "
+                        aria-label="Logout"
+                    >
+                        <i class="icon f7-icons" style="font-size: 16px"
+                            >arrow_right_circle</i
+                        >
+                        <span style="margin-left: 6px; font-size: 13px"
+                            >Logout</span
+                        >
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="block block-strong">
+                <h2 class="section-title" style="margin-bottom: 16px">
+                    Reports Overview
+                </h2>
+                <p class="help-text" style="margin-bottom: 24px">
+                    Select a report from the left navigation to view detailed
+                    insights.
+                </p>
+                <div class="list inset">
+                    <ul>
+                        <li class="item-content item-input">
+                            <div class="item-inner">
+                                <div class="item-title item-label">
+                                    Coming Soon
+                                </div>
+                                <div
+                                    class="item-input-wrap"
+                                    style="
+                                        border: 1px solid #e0e0e0;
+                                        border-radius: 6px;
+                                        padding: 16px;
+                                        background: #fafafa;
+                                        color: #333;
+                                        line-height: 1.5;
+                                    "
+                                >
+                                    We are preparing a consolidated reporting
+                                    workspace here. Expect daily itemised,
+                                    hourly summary, and settlement views once
+                                    the backend endpoints are connected.
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+    export default () => {
+        return $render;
+    };
+</script>

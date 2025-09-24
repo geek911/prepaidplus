@@ -61,7 +61,11 @@ export const forgotPasswordProvider = async (email, options = {}) => {
     const axiosOpts = {};
     if (options.signal) axiosOpts.signal = options.signal;
 
-    const response = await apiClient.post("/portal-controller", body, axiosOpts);
+    const response = await apiClient.post(
+        "/portal-controller",
+        body,
+        axiosOpts
+    );
 
     if (response.status === 200) {
         return response.data;
