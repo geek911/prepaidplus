@@ -21,10 +21,7 @@ export default class AuthController {
             "click",
             async (e) => await this.handleClickEvents(e)
         );
-        new EventService().addEventListener(
-            "logout",
-            async () => await this.logUserOut()
-        );
+        EventService.addEventListener("logout", async () => await this.logUserOut());
 
         // Ensure we show login if the user is not authenticated
         // Wait for DOM readiness to increase chance the login-screen element

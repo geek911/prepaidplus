@@ -10,10 +10,15 @@
           </a>
         </div>
         <div class="title">Dashboard</div>
-        <div class="right">
-          <a href="#" class="link icon-only">
+        <div class="right" style="display:flex;align-items:center;gap:8px;">
+          <a href="#" class="link icon-only" aria-label="Profile">
             <i class="icon f7-icons">person_crop_circle</i>
           </a>
+          <!-- Logout button placed next to avatar -->
+          <button type="button" id="home-action-logout" class="button button-small" style="height:34px;line-height:18px;padding:6px 8px;border-radius:6px;" aria-label="Logout">
+            <i class="icon f7-icons" style="font-size:16px">arrow_right_circle</i>
+            <span style="margin-left:6px; font-size:13px;">Logout</span>
+          </button>
         </div>
       </div>
     </div>

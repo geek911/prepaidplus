@@ -4,8 +4,6 @@ import UserRequest from "../../../auth/data/models/user-request.model";
 import LoginUseCase from "../../../auth/usecases/login.usecase";
 import LogoutUseCase from "../../../auth/usecases/logout.usecase";
 import VerifyLoginUseCase from "../../../auth/usecases/verify-auth.usecase";
-// import Helper from "../../../utils/helper";
-// import store from "../../../js/store"; //framewor7 state management
 
 /**
  * Controller class responsible for managing the Welcome page and its interactions.
@@ -18,6 +16,17 @@ export default class HomeController {
      */
     constructor(app) {
         this.app = app;
+        // Bind handlers so they can be removed later if needed
+        this._onPageInit = (e) => this.handlePageInit(e);
+        this._onClick = (e) => this.handleClickEvents(e);
+
+        // Use the shared EventService singleton
+        this.eventService = EventService;
+
+        // Bound event handlers for custom events
+        this._onVerifyAuth = (e) => this.handleVerifyEvent(e);
+        this._onLogoutEvent = (e) => this.handleLogoutEvent(e);
+
         this.init();
     }
 
@@ -27,19 +36,41 @@ export default class HomeController {
      * @private
      */
     init() {
-        console.log("HomeController initialized");
-        document.addEventListener(
-            "page:init",
-            async (e) => await this.handlePageInit(e)
-        );
-        document.addEventListener(
-            "click",
-            async (e) => await this.handleClickEvents(e)
-        );
-        new EventService().addEventListener(
-            "logout",
-            async () => await this.logUserOut()
-        );
+        document.addEventListener("page:init", this._onPageInit);
+        document.addEventListener("click", this._onClick);
+        // Register EventService listeners
+        this.eventService.addEventListener("verify-auth", this._onVerifyAuth);
+        this.eventService.addEventListener("logout", this._onLogoutEvent);
+    }
+
+    /**
+     * Handle a custom `verify-auth` event. This will trigger a verification of the login state
+     * and open the login screen when the user is not authenticated.
+     */
+    async handleVerifyEvent() {
+        const isLoggedIn = await this.isUserLoggedIn();
+        if (!isLoggedIn) {
+            this.showLoginScreen();
+        }
+    }
+
+    /**
+     * Handle a custom `logout` event emitted elsewhere in the application.
+     */
+    async handleLogoutEvent() {
+        await this.confirmLogout();
+    }
+
+    /**
+     * Remove registered event listeners and DOM listeners.
+     */
+    destroy() {
+        document.removeEventListener("page:init", this._onPageInit);
+        document.removeEventListener("click", this._onClick);
+        if (this.eventService) {
+            this.eventService.removeEventListener("verify-auth", this._onVerifyAuth);
+            this.eventService.removeEventListener("logout", this._onLogoutEvent);
+        }
     }
 
     /**
@@ -63,12 +94,86 @@ export default class HomeController {
      * @returns {Promise<void>} A promise that resolves when the click handling is complete.
      */
     async handleClickEvents(e) {
-        const page = e.detail;
-        if (e.target.id == "login-action") {
-            await this.loginUserToAccount(page);
+        // Use closest to handle clicks on child elements (icon/span inside button)
+        const loginTarget = e?.target?.closest?.('#login-action');
+        if (loginTarget) {
+            await this.loginUserToAccount();
+            return;
         }
-        if (e.target.id == "home-action-logout") {
-            await this.logUserOut();
+
+        const logoutBtn = e?.target?.closest?.('#home-action-logout');
+        if (logoutBtn) {
+            await this.confirmLogout(logoutBtn);
+            return;
+        }
+    }
+
+    /**
+     * Prompt the user for logout confirmation and perform logout if confirmed.
+     * @param {Element} sourceEl The element that triggered the logout (used to disable while processing)
+     */
+    async confirmLogout(sourceEl) {
+        const doLogout = async () => {
+            // disable the button while processing
+            try {
+                if (sourceEl && typeof sourceEl.setAttribute === 'function') {
+                    sourceEl.setAttribute('disabled', 'disabled');
+                }
+                const preloader = this.app?.dialog?.preloader
+                    ? this.app.dialog.preloader('Logging out...')
+                    : null;
+
+                await this.logUserOut();
+
+                if (preloader && preloader.close) preloader.close();
+
+                // Show login screen after logout
+                this.showLoginScreen();
+
+                // optional notification
+                try {
+                    this.app?.notification?.create?.({
+                        title: 'Logged out',
+                        text: 'You have been logged out successfully.',
+                        closeTimeout: 2500,
+                    })?.open();
+                } catch {
+                    // ignore notification failures
+                }
+            } catch {
+                // ensure any preloader is closed and button re-enabled
+                try {
+                    this.app?.dialog?.close();
+                } catch {
+                    // ignore
+                }
+            } finally {
+                if (sourceEl && typeof sourceEl.removeAttribute === 'function') {
+                    sourceEl.removeAttribute('disabled');
+                }
+            }
+        };
+
+        // Use Framework7 dialog.confirm when available, otherwise fall back to window.confirm
+        if (this.app && this.app.dialog && typeof this.app.dialog.confirm === 'function') {
+            try {
+                this.app.dialog.confirm(
+                    'Are you sure you want to log out?',
+                    'Confirm Logout',
+                    async () => {
+                        await doLogout();
+                    }
+                );
+            } catch {
+                // fallback
+                if (window.confirm('Are you sure you want to log out?')) {
+                    await doLogout();
+                }
+            }
+        } else {
+            if (window.confirm('Are you sure you want to log out?')) {
+                await doLogout();
+            }
         }
     }
 
@@ -112,7 +217,7 @@ export default class HomeController {
             // Login failed → show notification
             this.app.notification
                 .create({
-                    title: "Login Failed",
+                    // fallback
                     text: "Invalid email or password. Please try again.",
                     closeTimeout: 3000, // auto close after 3s
                 })
@@ -136,20 +241,31 @@ export default class HomeController {
      * @returns {Promise<boolean>} A promise that resolves to true if the user is logged in, false otherwise.
      */
     async isUserLoggedIn() {
-        return await new VerifyLoginUseCase().execute();
+        // Pass app to the use case in case it needs access to app-level services
+        return await new VerifyLoginUseCase(this.app).execute();
     }
 
     /**
      * Displays the login screen.
      */
     showLoginScreen() {
-        this.app.loginScreen.open("#login-screen", false);
+        try {
+            this.app.loginScreen.open("#login-screen", false);
+        } catch {
+            // fail gracefully in tests or when loginScreen API is unavailable
+            // fall back to DOM-based visibility handled elsewhere
+            // no-op
+        }
     }
 
     /**
      * Closes the login screen.
      */
     closeLoginScreen() {
-        this.app.loginScreen.close("#login-screen", false);
+        try {
+            this.app.loginScreen.close("#login-screen", false);
+        } catch {
+            // no-op
+        }
     }
 }
