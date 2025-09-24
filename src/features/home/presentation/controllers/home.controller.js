@@ -1,5 +1,5 @@
-import EventService from "../../../../services/event.service";
-import FormUtil from "../../../../utils/form.util";
+import EventService from "../../../shared/services/event.service";
+import FormUtil from "../../../shared/utils/form.util";
 import UserRequest from "../../../auth/data/models/user-request.model";
 import LoginUseCase from "../../../auth/usecases/login.usecase";
 import LogoutUseCase from "../../../auth/usecases/logout.usecase";
@@ -68,8 +68,14 @@ export default class HomeController {
         document.removeEventListener("page:init", this._onPageInit);
         document.removeEventListener("click", this._onClick);
         if (this.eventService) {
-            this.eventService.removeEventListener("verify-auth", this._onVerifyAuth);
-            this.eventService.removeEventListener("logout", this._onLogoutEvent);
+            this.eventService.removeEventListener(
+                "verify-auth",
+                this._onVerifyAuth
+            );
+            this.eventService.removeEventListener(
+                "logout",
+                this._onLogoutEvent
+            );
         }
     }
 
@@ -95,13 +101,13 @@ export default class HomeController {
      */
     async handleClickEvents(e) {
         // Use closest to handle clicks on child elements (icon/span inside button)
-        const loginTarget = e?.target?.closest?.('#login-action');
+        const loginTarget = e?.target?.closest?.("#login-action");
         if (loginTarget) {
             await this.loginUserToAccount();
             return;
         }
 
-        const logoutBtn = e?.target?.closest?.('#home-action-logout');
+        const logoutBtn = e?.target?.closest?.("#home-action-logout");
         if (logoutBtn) {
             await this.confirmLogout(logoutBtn);
             return;
@@ -116,11 +122,11 @@ export default class HomeController {
         const doLogout = async () => {
             // disable the button while processing
             try {
-                if (sourceEl && typeof sourceEl.setAttribute === 'function') {
-                    sourceEl.setAttribute('disabled', 'disabled');
+                if (sourceEl && typeof sourceEl.setAttribute === "function") {
+                    sourceEl.setAttribute("disabled", "disabled");
                 }
                 const preloader = this.app?.dialog?.preloader
-                    ? this.app.dialog.preloader('Logging out...')
+                    ? this.app.dialog.preloader("Logging out...")
                     : null;
 
                 await this.logUserOut();
@@ -132,11 +138,13 @@ export default class HomeController {
 
                 // optional notification
                 try {
-                    this.app?.notification?.create?.({
-                        title: 'Logged out',
-                        text: 'You have been logged out successfully.',
-                        closeTimeout: 2500,
-                    })?.open();
+                    this.app?.notification
+                        ?.create?.({
+                            title: "Logged out",
+                            text: "You have been logged out successfully.",
+                            closeTimeout: 2500,
+                        })
+                        ?.open();
                 } catch {
                     // ignore notification failures
                 }
@@ -148,30 +156,37 @@ export default class HomeController {
                     // ignore
                 }
             } finally {
-                if (sourceEl && typeof sourceEl.removeAttribute === 'function') {
-                    sourceEl.removeAttribute('disabled');
+                if (
+                    sourceEl &&
+                    typeof sourceEl.removeAttribute === "function"
+                ) {
+                    sourceEl.removeAttribute("disabled");
                 }
             }
         };
 
         // Use Framework7 dialog.confirm when available, otherwise fall back to window.confirm
-        if (this.app && this.app.dialog && typeof this.app.dialog.confirm === 'function') {
+        if (
+            this.app &&
+            this.app.dialog &&
+            typeof this.app.dialog.confirm === "function"
+        ) {
             try {
                 this.app.dialog.confirm(
-                    'Are you sure you want to log out?',
-                    'Confirm Logout',
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
                     async () => {
                         await doLogout();
                     }
                 );
             } catch {
                 // fallback
-                if (window.confirm('Are you sure you want to log out?')) {
+                if (window.confirm("Are you sure you want to log out?")) {
                     await doLogout();
                 }
             }
         } else {
-            if (window.confirm('Are you sure you want to log out?')) {
+            if (window.confirm("Are you sure you want to log out?")) {
                 await doLogout();
             }
         }

@@ -1,5 +1,5 @@
-import EventService from "../../../../services/event.service";
-import FormUtil from "../../../../utils/form.util";
+import EventService from "../../../shared/services/event.service";
+import FormUtil from "../../../shared/utils/form.util";
 import UserRequest from "../../data/models/user-request.model";
 import LoginUseCase from "../../usecases/login.usecase";
 import LogoutUseCase from "../../usecases/logout.usecase";
@@ -21,7 +21,10 @@ export default class AuthController {
             "click",
             async (e) => await this.handleClickEvents(e)
         );
-        EventService.addEventListener("logout", async () => await this.logUserOut());
+        EventService.addEventListener(
+            "logout",
+            async () => await this.logUserOut()
+        );
 
         // Ensure we show login if the user is not authenticated
         // Wait for DOM readiness to increase chance the login-screen element

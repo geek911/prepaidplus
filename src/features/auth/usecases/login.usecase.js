@@ -1,6 +1,6 @@
 import UserRequest from "../data/models/user-request.model";
 import store from "../../../boostrap/store";
-import loginProvider from "../../shared/provider/login.provider";
+import { loginProvider } from "../../shared/services/rest-api.service";
 
 /**
  * Use Case: Login

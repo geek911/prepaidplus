@@ -1,5 +1,5 @@
 import axios from "axios";
-import { BASE_URL } from "./constants.util";
+import { BASE_URL } from "../utils/constants.util";
 
 // Create a dedicated instance of Axios
 const apiClient = axios.create({
@@ -29,3 +29,23 @@ apiClient.interceptors.response.use(
 
 // Export the configured instance
 export default apiClient;
+
+
+export const loginProvider = async (email, password) => {
+    const body = {
+        definition: "login",
+        data: {
+            email: email,
+            password: password,
+        },
+    };
+
+    const response = await apiClient.post("/portal-controller", body);
+
+    if (response.status === 200) {
+        return response.data;
+    }
+
+    return null;
+};
+
