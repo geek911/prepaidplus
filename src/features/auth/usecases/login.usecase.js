@@ -27,13 +27,39 @@ export default class LoginUseCase {
         try {
             const result = await loginProvider(email, password);
 
+            // Expecting backend to return an object with `code`, `response`, `message`, `description`
+            // New API: result.description contains full user object
+            if (result && result.description) {
+                const user = result.description;
+                const token = user.uid || null;
+
+                try {
+                    store.dispatch("login", { token, user });
+                } catch {
+                    try {
+                        if (token) localStorage.setItem("authToken", token);
+                        if (user) localStorage.setItem("authUser", JSON.stringify(user));
+                    } catch {
+                        // ignore storage errors
+                    }
+                }
+
+                return true;
+            }
+
+            // Backwards compatibility: some tests/providers return { user: {...} } or any truthy value
             if (result) {
-                // Fake token (replace with API response)
+                // keep previous behavior: fake token
                 const token = "fake-jwt-token";
-
-                // Update store & localStorage
-                store.dispatch("login", token);
-
+                try {
+                    store.dispatch("login", token);
+                } catch {
+                    try {
+                        localStorage.setItem("authToken", token);
+                    } catch {
+                        // ignore
+                    }
+                }
                 return true;
             }
 
