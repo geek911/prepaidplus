@@ -1,4 +1,4 @@
-import store from "../../../js/store";
+import store from "../../../boostrap/store";
 
 /**
  * Use Case: Logout

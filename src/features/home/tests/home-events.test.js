@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import EventService from '../../../services/eventService';
+import EventService from '../../../services/event.service';
 import HomeController from '../presentation/controllers/home.controller';
 
 describe('HomeController events', () => {

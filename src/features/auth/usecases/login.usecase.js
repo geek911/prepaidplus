@@ -1,5 +1,5 @@
 import UserRequest from "../data/models/user-request.model";
-import store from "../../../js/store";
+import store from "../../../boostrap/store";
 import loginProvider from "../../shared/provider/login.provider";
 
 /**

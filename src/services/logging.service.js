@@ -1,5 +1,5 @@
-import RestAPIService from "./restAPIService";
-import store from "../js/store";
+import RestAPIService from "./rest-api.service";
+import store from "../boostrap/store";
 
 /**
  * Service class for logging errors and activities, interacting with a remote logging service.
@@ -37,7 +37,7 @@ export default class LoggingService {
                         /**
                          * handle button clicks
                          */
-                        async onClick() {},
+                        async onClick() { },
                     },
                 ],
             })
@@ -76,7 +76,7 @@ export default class LoggingService {
                         /**
                          * handle button clicks
                          */
-                        async onClick() {},
+                        async onClick() { },
                     },
                 ],
             })

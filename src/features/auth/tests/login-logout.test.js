@@ -9,7 +9,7 @@ import loginProvider from '../../shared/provider/login.provider';
 import LoginUseCase from '../usecases/login.usecase';
 import LogoutUseCase from '../usecases/logout.usecase';
 import UserRequest from '../data/models/user-request.model';
-import store from '../../../js/store';
+import store from '../../../boostrap/store';
 
 describe('Login & Logout UseCases', () => {
     beforeEach(() => {

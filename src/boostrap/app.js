@@ -7,8 +7,8 @@ import routes from "./routes.js";
 import store from "./store.js";
 import "framework7/css/bundle";
 import App from "../app.f7";
-import "../css/icons.css";
-import "../css/app.css";
+import "../assets/css/icons.css";
+import "../assets/css/app.css";
 import container from "./container.js";
 
 var app = new Framework7({

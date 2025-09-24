@@ -1,5 +1,5 @@
 import { describe, it, vi, beforeEach, expect } from 'vitest';
-import EventService from '../../../services/eventService';
+import EventService from '../../../services/event.service';
 import AuthController from '../presentation/controllers/auth.controller';
 import LogoutUseCase from '../usecases/logout.usecase';
 

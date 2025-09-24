@@ -1,4 +1,4 @@
-import EventService from "../../../../services/eventService";
+import EventService from "../../../../services/event.service";
 import FormUtil from "../../../../utils/form.util";
 import UserRequest from "../../data/models/user-request.model";
 import LoginUseCase from "../../usecases/login.usecase";
