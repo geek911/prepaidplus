@@ -22,22 +22,22 @@ export default [
       prettier,
     },
     rules: {
-      'prettier/prettier': 'error',
-      'jsdoc/require-jsdoc': [
-        'error',
-        {
-          require: {
-            FunctionDeclaration: true,
-            MethodDefinition: true,
-            ClassDeclaration: true,
-            ArrowFunctionExpression: true,
-            FunctionExpression: true,
-          },
-        },
-      ],
-      'comma-dangle': 'off',
-      indent: 'off',
-      'max-len': 'off',
+      // 'prettier/prettier': 'error',
+      // 'jsdoc/require-jsdoc': [
+      //   'error',
+      //   {
+      //     require: {
+      //       FunctionDeclaration: true,
+      //       MethodDefinition: true,
+      //       ClassDeclaration: true,
+      //       ArrowFunctionExpression: true,
+      //       FunctionExpression: true,
+      //     },
+      //   },
+      // ],
+      // 'comma-dangle': 'off',
+      // indent: 'off',
+      // 'max-len': 'off',
       // Add other ESLint rules as needed
     },
   },

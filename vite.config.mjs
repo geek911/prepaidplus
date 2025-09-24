@@ -1,6 +1,6 @@
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import framework7 from 'rollup-plugin-framework7';
-import { baseUrl } from './src/data/baseUrl';
+import { BASE_URL as baseUrl } from './src/utils/constants.util';
 import fs from 'fs/promises';
 import path from 'path';
 

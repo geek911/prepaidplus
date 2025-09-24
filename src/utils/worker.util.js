@@ -5,7 +5,7 @@
  * application
  * to perform common tasks or calculations.
  */
-export default class Helper {
+export default class WorkerUtil {
     /**
      * Registers the service worker if available in the current browser.
      *

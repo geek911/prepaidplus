@@ -164,13 +164,13 @@
                                 <li class="item-content item-input">
                                     <div class="item-inner">
                                         <div class="item-title item-label">
-                                            Username
+                                            Email
                                         </div>
                                         <div class="item-input-wrap">
                                             <input
                                                 type="text"
-                                                name="username"
-                                                placeholder="Your username"
+                                                name="email"
+                                                placeholder="Your email"
                                             />
                                         </div>
                                     </div>
@@ -196,6 +196,7 @@
                                 <li class="login-button-container">
                                     <a
                                         href="#"
+                                        id="login-action"
                                         class="item-link list-button login-button"
                                         >Sign In</a
                                     >

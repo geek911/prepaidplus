@@ -1,8 +1,9 @@
-import EventService from "../../../services/eventService";
-import UserRequest from "../data/models/user-request.model";
-import LoginUseCase from "../usecases/login.usecase";
-import LogoutUseCase from "../usecases/logout.usecase";
-import VerifyLoginUseCase from "../usecases/verify-auth.usecase";
+import EventService from "../../../../services/eventService";
+import FormUtil from "../../../../utils/form.util";
+import UserRequest from "../../data/models/user-request.model";
+import LoginUseCase from "../../usecases/login.usecase";
+import LogoutUseCase from "../../usecases/logout.usecase";
+import VerifyLoginUseCase from "../../usecases/verify-auth.usecase";
 // import Helper from "../../../utils/helper";
 // import store from "../../../js/store"; //framewor7 state management
 
@@ -62,8 +63,9 @@ export default class HomeController {
      * @returns {Promise<void>} A promise that resolves when the click handling is complete.
      */
     async handleClickEvents(e) {
+        const page = e.detail;
         if (e.target.id == "login-action") {
-            await this.loginUserToAccount();
+            await this.loginUserToAccount(page);
         }
         if (e.target.id == "home-action-logout") {
             await this.logUserOut();
@@ -77,7 +79,7 @@ export default class HomeController {
      */
     async handleHomePage() {
         const isLoggedIn = await this.isUserLoggedIn();
-        if (!isLoggedIn) return;
+        if (isLoggedIn) return;
         this.showLoginScreen();
     }
 
@@ -90,9 +92,37 @@ export default class HomeController {
      * @returns {Promise<void>} A promise that resolves when the login process is complete.
      * @throws {Error} Throws an error if the login process fails.
      */
+
     async loginUserToAccount() {
-        const userRequest = new UserRequest("moses@gmail.com", "password");
-        await new LoginUseCase(this.app).execute(userRequest);
+
+
+        const email = FormUtil.getInputValue('input[name="email"]');
+        const password = FormUtil.getInputValue(
+            'input[name="password"]',
+            false
+        );
+
+        const userRequest = new UserRequest(email, password);
+
+
+        const preloader = this.app.dialog.preloader('Please wait...');
+        const success = await new LoginUseCase(this.app).execute(userRequest);
+        preloader.close();
+        if (success) {
+            // Redirect to home page
+            this.closeLoginScreen();
+        } else {
+            // Login failed → show notification
+            this.app.notification
+                .create({
+                    title: "Login Failed",
+                    text: "Invalid email or password. Please try again.",
+                    closeTimeout: 3000, // auto close after 3s
+                })
+                .open();
+        }
+
+
     }
 
     /**

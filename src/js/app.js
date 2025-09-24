@@ -1,6 +1,6 @@
-import HomeController from "../features/home/presentation/home.controller.js";
+import HomeController from "../features/home/presentation/controllers/home.controller.js";
 import Framework7 from "framework7/bundle";
-import Helper from "../utils/helper.js";
+import WorkerUtil from "../utils/worker.util.js";
 import Chart from "chart.js/auto";
 import routes from "./routes.js";
 import store from "./store.js";
@@ -8,6 +8,7 @@ import "framework7/css/bundle";
 import App from "../app.f7";
 import "../css/icons.css";
 import "../css/app.css";
+import container from "./container.js";
 
 var app = new Framework7({
     name: "Prepaid+ Merchant Portal", // App name
@@ -24,6 +25,8 @@ var app = new Framework7({
     routes: routes,
 });
 
+
+
 /**
  * Initializes the app by setting up the necessary controllers and services.
  *
@@ -31,7 +34,7 @@ var app = new Framework7({
  */
 app.on("init", function () {
     new HomeController(app); //start here
-    new Helper().registerServiceWorker();
+    new WorkerUtil().registerServiceWorker();
 
     /**
      * Renders all dashboard charts using Chart.js.
@@ -277,3 +280,5 @@ app.on("init", function () {
         }
     });
 });
+
+container.register();
