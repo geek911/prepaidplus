@@ -10,8 +10,8 @@ const assets = [
     "/assets/material.woff2",
     "/assets/Framework7Icons.woff",
     "/assets/Framework7Icons.woff2",
-    "/assets/logo.svg",
-    "/assets/logo_receipt.svg",
+    "/assets/images/logo.svg",
+    "/assets/images/logo_receipt.svg",
     "/icons/favicon.png",
 ];
 

@@ -5,7 +5,10 @@
             <div class="page">
                 <div class="page-content login-screen-content">
                     <div class="login-screen-logo">
-                        <img src="/assets/logo.svg" alt="PrepaidPlus Logo" />
+                        <img
+                            src="/assets/images/logo.svg"
+                            alt="PrepaidPlus Logo"
+                        />
                     </div>
                     <div class="login-screen-title">Welcome Back!</div>
                     <div class="help-text">
