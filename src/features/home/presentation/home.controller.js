@@ -1,4 +1,8 @@
 import EventService from "../../../services/eventService";
+import UserRequest from "../data/models/user-request.model";
+import LoginUseCase from "../usecases/login.usecase";
+import LogoutUseCase from "../usecases/logout.usecase";
+import VerifyLoginUseCase from "../usecases/verify-auth.usecase";
 // import Helper from "../../../utils/helper";
 // import store from "../../../js/store"; //framewor7 state management
 
@@ -72,9 +76,8 @@ export default class HomeController {
      * @returns {Promise<void>} A promise that resolves when the home page handling is complete.
      */
     async handleHomePage() {
-        //the place to start thinking of login logic
-        // const isLoggedIn = await this.isUserLoggedIn();
-        // if (!isLoggedIn) return
+        const isLoggedIn = await this.isUserLoggedIn();
+        if (!isLoggedIn) return;
         this.showLoginScreen();
     }
 
@@ -88,11 +91,8 @@ export default class HomeController {
      * @throws {Error} Throws an error if the login process fails.
      */
     async loginUserToAccount() {
-        // const userId = new Helper().readAndClearField("login-user-id");
-        // const password = new Helper().readAndClearField("login-password");
-        // new Helper().readAndClearField("login-password-visible");
-        // await new LoginUserUseCase(this.app).execute(userId, password);
-        //clear data inputs
+        const userRequest = new UserRequest("moses@gmail.com", "password");
+        await new LoginUseCase(this.app).execute(userRequest);
     }
 
     /**
@@ -102,7 +102,7 @@ export default class HomeController {
      * @returns {Promise<void>} A promise that resolves when the user is logged out.
      */
     async logUserOut() {
-        // await new LogoutUserUseCase(this.app).execute();
+        await new LogoutUseCase(this.app).execute();
     }
 
     /**
@@ -111,7 +111,7 @@ export default class HomeController {
      * @returns {Promise<boolean>} A promise that resolves to true if the user is logged in, false otherwise.
      */
     async isUserLoggedIn() {
-        // return await new VerifyLoginUsecase().execute();
+        return await new VerifyLoginUseCase().execute();
     }
 
     /**

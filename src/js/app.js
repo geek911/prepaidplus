@@ -1,4 +1,4 @@
-import HomeController from "../features/home/presentation/controller.js";
+import HomeController from "../features/home/presentation/home.controller.js";
 import Framework7 from "framework7/bundle";
 import Helper from "../utils/helper.js";
 import Chart from "chart.js/auto";
