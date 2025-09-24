@@ -4,6 +4,7 @@ import UserRequest from "../../data/models/user-request.model";
 import LoginUseCase from "../../usecases/login.usecase";
 import LogoutUseCase from "../../usecases/logout.usecase";
 import VerifyLoginUseCase from "../../usecases/verify-auth.usecase";
+import ForgotPasswordUseCase from "../../usecases/forgot-password.usecase";
 
 export default class AuthController {
     constructor(app) {
@@ -188,11 +189,29 @@ export default class AuthController {
     }
 
     async handleClickEvents(e) {
-        if (e.target.id === "login-action") {
+        // Use closest() so clicks on inner elements are captured
+        const loginBtn = e.target.closest && e.target.closest("#login-action");
+        const logoutBtn =
+            e.target.closest && e.target.closest("#home-action-logout");
+        const forgotBtn =
+            e.target.closest && e.target.closest("#forgot-password-action");
+
+        if (loginBtn) {
+            e.preventDefault && e.preventDefault();
             await this.loginUserToAccount();
+            return;
         }
-        if (e.target.id === "home-action-logout") {
+
+        if (logoutBtn) {
+            e.preventDefault && e.preventDefault();
             await this.logUserOut();
+            return;
+        }
+
+        if (forgotBtn) {
+            e.preventDefault && e.preventDefault();
+            await this.handleForgotPassword();
+            return;
         }
     }
 
@@ -203,12 +222,49 @@ export default class AuthController {
             false
         );
         const userRequest = new UserRequest(email, password);
-
         const preloader = this.app.dialog.preloader("Please wait...");
-        const success = await new LoginUseCase(this.app).execute(userRequest);
-        preloader.close();
+        let success = false;
+        try {
+            success = await new LoginUseCase(this.app).execute(userRequest);
+        } catch (err) {
+            // On error, ensure the preloader and login dialog are closed
+            try {
+                if (preloader && typeof preloader.close === "function") preloader.close();
+            } catch {
+                // ignore
+            }
+            try {
+                this.closeLoginScreen();
+            } catch {
+                // ignore
+            }
+            console.error("Login error:", err);
+            try {
+                this.app.notification
+                    .create({
+                        title: "Login Error",
+                        text: "An error occurred while attempting to login. Please try again.",
+                        closeTimeout: 4000,
+                    })
+                    .open();
+            } catch {
+                // ignore
+            }
+            return;
+        } finally {
+            try {
+                if (preloader && typeof preloader.close === "function") preloader.close();
+            } catch {
+                // ignore
+            }
+        }
+
         if (success) {
-            this.closeLoginScreen();
+            try {
+                this.closeLoginScreen();
+            } catch {
+                // ignore
+            }
         } else {
             this.app.notification
                 .create({
@@ -226,6 +282,195 @@ export default class AuthController {
 
     async isUserLoggedIn() {
         return await new VerifyLoginUseCase().execute();
+    }
+
+    async handleForgotPassword() {
+        try {
+            // Prefer using the email field if filled
+            let email = FormUtil.getInputValue('input[name="email"]');
+
+            // If no email in form, show a larger input dialog (if available)
+            if (!email) {
+                if (this.app && this.app.dialog && typeof this.app.dialog.create === "function") {
+                    email = await new Promise((resolve) => {
+                        const dialog = this.app.dialog.create({
+                            title: "Reset password",
+                            content:
+                                '<div class="list"><ul><li class="item-content item-input"><div class="item-inner"><div class="item-input-wrap"><input type="email" id="forgot-email-input" placeholder="Email" /></div></div></li></ul></div>',
+                            buttons: [
+                                {
+                                    text: "Cancel",
+                                    onClick: () => {
+                                        resolve(null);
+                                    },
+                                },
+                                {
+                                    text: "Request",
+                                    bold: true,
+                                    onClick: () => {
+                                        const v = document.getElementById("forgot-email-input");
+                                        resolve(v && v.value ? v.value.trim() : null);
+                                    },
+                                },
+                            ],
+                        });
+
+                        dialog.open();
+                    });
+                } else if (this.app && this.app.dialog && typeof this.app.dialog.prompt === "function") {
+                    email = await new Promise((resolve) => {
+                        this.app.dialog.prompt("Enter your account email:", (value) => {
+                            resolve(value);
+                        });
+                    });
+                } else {
+                    email = window.prompt("Enter your account email:");
+                }
+            }
+
+            if (!email) {
+                // user cancelled or empty
+                return;
+            }
+
+            // Show a cancelable requesting dialog with a message update if it runs long
+            let canceled = false;
+            let longTimeout = null;
+            let requestDialog = null;
+            // create abort controller so user can cancel the network request
+            let abortController = null;
+
+            if (this.app && this.app.dialog && typeof this.app.dialog.create === "function") {
+                requestDialog = this.app.dialog.create({
+                    title: "Requesting password reset",
+                    content:
+                        '<div class="preloader"></div><div class="dialog-message" id="forgot-dialog-msg">Requesting password reset...</div>',
+                    buttons: [
+                        {
+                            text: "Cancel",
+                            onClick: () => {
+                                canceled = true;
+                                try {
+                                    requestDialog.close();
+                                } catch {
+                                    // ignore
+                                }
+                                try {
+                                    if (abortController) abortController.abort();
+                                } catch {
+                                    // ignore abort errors
+                                }
+                            },
+                        },
+                    ],
+                });
+                requestDialog.open();
+
+                // If it's still running after 4s, update message to inform user
+                longTimeout = setTimeout(() => {
+                    try {
+                        const msg = requestDialog.el.querySelector("#forgot-dialog-msg");
+                        if (msg) msg.textContent = "Still working — this may take a few more seconds.";
+                    } catch {
+                        // ignore DOM errors
+                    }
+                }, 4000);
+            } else {
+                // fallback preloader
+                try {
+                    requestDialog = this.app && this.app.dialog && this.app.dialog.preloader("Requesting password reset...");
+                } catch {
+                    // ignore
+                }
+            }
+
+            // create and pass abort signal
+            try {
+                abortController = new AbortController();
+            } catch {
+                abortController = null;
+            }
+
+            let ok = false;
+            try {
+                ok = await new ForgotPasswordUseCase(this.app).execute(email, { signal: abortController ? abortController.signal : undefined });
+            } catch (err) {
+                // ensure cleanup on error
+                if (longTimeout) clearTimeout(longTimeout);
+                try {
+                    if (requestDialog && typeof requestDialog.close === "function") requestDialog.close();
+                } catch {
+                    // ignore
+                }
+                try {
+                    if (abortController) abortController.abort();
+                } catch {
+                    // ignore
+                }
+                console.error("Forgot password request error:", err);
+                try {
+                    this.app.notification
+                        .create({
+                            title: "Error",
+                            text: "An error occurred while requesting password reset.",
+                            closeTimeout: 4000,
+                        })
+                        .open();
+                } catch {
+                    // ignore
+                }
+                return;
+            }
+
+            if (longTimeout) clearTimeout(longTimeout);
+            try {
+                if (requestDialog && typeof requestDialog.close === "function") requestDialog.close();
+            } catch {
+                // ignore close errors
+            }
+
+            if (canceled) {
+                this.app.notification
+                    .create({
+                        title: "Cancelled",
+                        text: "Password reset request was cancelled.",
+                        closeTimeout: 3000,
+                    })
+                    .open();
+                return;
+            }
+
+            if (ok) {
+                this.app.notification
+                    .create({
+                        title: "Password Reset",
+                        text: "If the email exists, a password reset link or instructions were sent.",
+                        closeTimeout: 5000,
+                    })
+                    .open();
+            } else {
+                this.app.notification
+                    .create({
+                        title: "Password Reset",
+                        text: "Unable to process the request. Please try again or contact support.",
+                        closeTimeout: 5000,
+                    })
+                    .open();
+            }
+        } catch (err) {
+            console.error("Forgot password failed:", err);
+            try {
+                this.app.notification
+                    .create({
+                        title: "Error",
+                        text: "An error occurred while requesting password reset.",
+                        closeTimeout: 5000,
+                    })
+                    .open();
+            } catch {
+                /* ignore notification errors */
+            }
+        }
     }
 
     showLoginScreen() {

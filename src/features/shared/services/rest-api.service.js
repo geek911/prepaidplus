@@ -30,7 +30,6 @@ apiClient.interceptors.response.use(
 // Export the configured instance
 export default apiClient;
 
-
 export const loginProvider = async (email, password) => {
     const body = {
         definition: "login",
@@ -49,3 +48,24 @@ export const loginProvider = async (email, password) => {
     return null;
 };
 
+// Provider: Forgot Password
+// Assumption: the backend accepts definition: "forgot-password" with data:{ email }
+// Accept an optional options object with `signal` to support request aborting
+export const forgotPasswordProvider = async (email, options = {}) => {
+    const body = {
+        definition: "forgot-password",
+        data: { email },
+    };
+
+    // axios supports passing an AbortSignal in `signal` (modern versions)
+    const axiosOpts = {};
+    if (options.signal) axiosOpts.signal = options.signal;
+
+    const response = await apiClient.post("/portal-controller", body, axiosOpts);
+
+    if (response.status === 200) {
+        return response.data;
+    }
+
+    return null;
+};

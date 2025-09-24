@@ -59,7 +59,10 @@
                         </ul>
                         <ul>
                             <li class="forgot-password-container">
-                                <a href="#" class="item-link help-text"
+                                <a
+                                    href="#"
+                                    id="forgot-password-action"
+                                    class="item-link help-text"
                                     >Forgot password?</a
                                 >
                             </li>

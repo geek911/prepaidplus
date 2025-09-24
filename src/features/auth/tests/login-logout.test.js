@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 // Create the mock inside the factory to avoid vi.mock hoisting issues
-vi.mock("../../shared/provider/login.provider", () => ({
-    default: vi.fn(),
+vi.mock("../../shared/services/rest-api.service", () => ({
+    loginProvider: vi.fn(),
 }));
 
-import loginProvider from "../../shared/provider/login.provider";
+import { loginProvider } from "../../shared/services/rest-api.service";
 import LoginUseCase from "../usecases/login.usecase";
 import LogoutUseCase from "../usecases/logout.usecase";
 import UserRequest from "../data/models/user-request.model";

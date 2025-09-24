@@ -24,19 +24,25 @@ export default class LoginUseCase {
 
         const { email, password } = userRequest;
 
-        const result = await loginProvider(email, password);
+        try {
+            const result = await loginProvider(email, password);
 
-        if (result) {
-            // Fake token (replace with API response)
-            const token = "fake-jwt-token";
+            if (result) {
+                // Fake token (replace with API response)
+                const token = "fake-jwt-token";
 
-            // Update store & localStorage
-            store.dispatch("login", token);
+                // Update store & localStorage
+                store.dispatch("login", token);
 
-            return true;
+                return true;
+            }
+
+            // Login failed
+            return false;
+        } catch (err) {
+            // Network or provider error: log and treat as failure
+            console.error("LoginUseCase: loginProvider error", err);
+            return false;
         }
-
-        // Login failed
-        return false;
     }
 }
