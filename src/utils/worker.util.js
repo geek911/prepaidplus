@@ -18,8 +18,12 @@ export default class WorkerUtil {
             try {
                 await navigator.serviceWorker.register("service_worker.js");
             } catch (e) {
-                throw new Error(e.message);
-                // Optional: Handle or log the error if needed
+                // Don't throw — service worker registration can fail in insecure contexts
+                // (e.g., when served over HTTP or file://). Log the error instead.
+                console.warn(
+                    "Service worker registration failed:",
+                    e && e.message ? e.message : e
+                );
             }
         }
     }

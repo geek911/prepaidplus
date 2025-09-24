@@ -1,0 +1,74 @@
+<template>
+    <!-- Auth/login screen component -->
+    <div class="login-screen" id="login-screen">
+        <div class="view">
+            <div class="page">
+                <div class="page-content login-screen-content">
+                    <div class="login-screen-logo">
+                        <img src="/assets/logo.svg" alt="PrepaidPlus Logo" />
+                    </div>
+                    <div class="login-screen-title">Welcome Back!</div>
+                    <div class="help-text">
+                        Please enter you email and password to get started
+                    </div>
+                    <div class="list">
+                        <ul>
+                            <li class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Email
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="text"
+                                            name="email"
+                                            placeholder="Your email"
+                                        />
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Password
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="password"
+                                            name="password"
+                                            placeholder="Your password"
+                                        />
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="list">
+                        <ul>
+                            <li class="login-button-container">
+                                <a
+                                    href="#"
+                                    id="login-action"
+                                    class="item-link list-button login-button"
+                                    >Sign In</a
+                                >
+                            </li>
+                        </ul>
+                        <ul>
+                            <li class="forgot-password-container">
+                                <a href="#" class="item-link help-text"
+                                    >Forgot password?</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+    export default () => {
+        return $render;
+    };
+</script>

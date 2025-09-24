@@ -1,4 +1,5 @@
 import HomeController from "../features/home/presentation/controllers/home.controller.js";
+import AuthController from "../features/auth/presentation/controllers/auth.controller.js";
 import Framework7 from "framework7/bundle";
 import WorkerUtil from "../utils/worker.util.js";
 import Chart from "chart.js/auto";
@@ -25,8 +26,6 @@ var app = new Framework7({
     routes: routes,
 });
 
-
-
 /**
  * Initializes the app by setting up the necessary controllers and services.
  *
@@ -34,6 +33,7 @@ var app = new Framework7({
  */
 app.on("init", function () {
     new HomeController(app); //start here
+    new AuthController(app);
     new WorkerUtil().registerServiceWorker();
 
     /**

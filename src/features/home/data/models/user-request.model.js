@@ -1,6 +1,1 @@
-export default class UserRequest {
-    constructor(email, password) {
-        this.email = email;
-        this.password = password;
-    }
-}
+export { default } from "../../../auth/data/models/user-request.model";

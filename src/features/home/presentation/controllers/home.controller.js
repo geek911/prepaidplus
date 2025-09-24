@@ -1,9 +1,9 @@
 import EventService from "../../../../services/eventService";
 import FormUtil from "../../../../utils/form.util";
-import UserRequest from "../../data/models/user-request.model";
-import LoginUseCase from "../../usecases/login.usecase";
-import LogoutUseCase from "../../usecases/logout.usecase";
-import VerifyLoginUseCase from "../../usecases/verify-auth.usecase";
+import UserRequest from "../../../auth/data/models/user-request.model";
+import LoginUseCase from "../../../auth/usecases/login.usecase";
+import LogoutUseCase from "../../../auth/usecases/logout.usecase";
+import VerifyLoginUseCase from "../../../auth/usecases/verify-auth.usecase";
 // import Helper from "../../../utils/helper";
 // import store from "../../../js/store"; //framewor7 state management
 
@@ -94,8 +94,6 @@ export default class HomeController {
      */
 
     async loginUserToAccount() {
-
-
         const email = FormUtil.getInputValue('input[name="email"]');
         const password = FormUtil.getInputValue(
             'input[name="password"]',
@@ -104,8 +102,7 @@ export default class HomeController {
 
         const userRequest = new UserRequest(email, password);
 
-
-        const preloader = this.app.dialog.preloader('Please wait...');
+        const preloader = this.app.dialog.preloader("Please wait...");
         const success = await new LoginUseCase(this.app).execute(userRequest);
         preloader.close();
         if (success) {
@@ -121,8 +118,6 @@ export default class HomeController {
                 })
                 .open();
         }
-
-
     }
 
     /**

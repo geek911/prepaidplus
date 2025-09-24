@@ -1,17 +1,14 @@
 import { HttpStatusCode } from "axios";
-import apiClient from "../../../utils/api-client.util"
-
+import apiClient from "../../../utils/api-client.util";
 
 const loginProvider = async (email, password) => {
-
-
     const body = {
-        "definition": "login",
-        "data": {
-            "email": email,
-            "password": password
-        }
-    }
+        definition: "login",
+        data: {
+            email: email,
+            password: password,
+        },
+    };
 
     const response = await apiClient.post("/portal-controller", body);
 
@@ -20,8 +17,6 @@ const loginProvider = async (email, password) => {
     }
 
     return null;
-
-
-}
+};
 
 export default loginProvider;
