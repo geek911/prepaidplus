@@ -14,6 +14,7 @@ import container from "./container.js";
 var app = new Framework7({
     name: "Prepaid+ Merchant Portal", // App name
     theme: "auto", // Automatic theme detection
+
     colors: {
         primary: "#002060",
     },
@@ -281,4 +282,8 @@ app.on("init", function () {
     });
 });
 
+
+app.on("click", function () {
+
+});
 container.register();

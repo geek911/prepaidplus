@@ -225,3 +225,65 @@
 .forgot-password-container {
   margin: 10px;
 }
+
+/* Brand colors from logo */
+:root {
+  --brand-blue: #002060;
+  --brand-gold: #ffc000;
+}
+
+/* Sidebar / left panel styling to match logo */
+.panel-left .page-content {
+  background: var(--brand-blue) !important;
+  color: #ffffff !important;
+}
+
+.panel-left .navbar-inner {
+  background: transparent !important;
+}
+
+.panel-left .list a.item-link,
+.panel-left .accordion-item-toggle .item-title,
+.panel-left .list .item-title {
+  color: #ffffff !important;
+}
+
+.panel-left .accordion-item-content .list a.item-link {
+  color: rgba(255,255,255,0.95) !important;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.panel-left a.item-link.active {
+  background: var(--brand-gold) !important;
+  color: var(--brand-blue) !important;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+}
+
+.panel-left a.item-link:hover {
+  background: rgba(255,192,0,0.12);
+}
+
+.panel-left .block-title {
+  color: rgba(255,255,255,0.9);
+}
+
+/* Align accordion toggle titles and ensure left padding is consistent */
+.panel-left .accordion-item .item-inner {
+  padding: 8px 16px !important;
+}
+.panel-left .accordion-item .item-title {
+  padding-left: 0 !important;
+  font-weight: 600;
+}
+.panel-left .list a.item-link {
+  display: block;
+  padding: 10px 12px;
+  text-decoration: none;
+}
+
+/* Ensure icons or images in the panel keep contrast */
+.panel-left img {
+  filter: none;
+}
