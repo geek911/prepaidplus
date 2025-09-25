@@ -21,7 +21,7 @@ export default class AuthController {
     initializeTemplates() {
         try {
             this.statusBannerTemplate = loadTemplate('./features/auth/presentation/templates/auth-status-banner.f7');
-            
+
             // Inject CSS
             if (this.statusBannerTemplate.css) {
                 injectCSS(this.statusBannerTemplate.css, 'auth-status-banner-styles');
@@ -29,7 +29,7 @@ export default class AuthController {
         } catch (error) {
             console.error('Error loading auth templates:', error);
         }
-    }    init() {
+    } init() {
         console.debug("AuthController: init");
         document.addEventListener(
             "page:init",

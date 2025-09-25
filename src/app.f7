@@ -24,9 +24,14 @@
                         <div class="list links-list">
                             <ul>
                                 <li>
-                                    <div class="item-content" id="merchants-nav-item">
+                                    <div
+                                        class="item-content"
+                                        id="merchants-nav-item"
+                                    >
                                         <div class="item-inner">
-                                            <div class="item-title">Merchants</div>
+                                            <div class="item-title">
+                                                Merchants
+                                            </div>
                                         </div>
                                     </div>
                                 </li>
@@ -170,16 +175,16 @@
     export default (props, { $f7, $update }) => {
         // Add navigation click handlers
         const handleNavigation = () => {
-            const merchantsItem = document.getElementById('merchants-nav-item');
+            const merchantsItem = document.getElementById("merchants-nav-item");
             if (merchantsItem) {
-                merchantsItem.addEventListener('click', (e) => {
+                merchantsItem.addEventListener("click", (e) => {
                     e.preventDefault();
                     // Close the panel
-                    $f7.panel.close('left');
+                    $f7.panel.close("left");
                     // Navigate to users page without full page reload
-                    $f7.views.main.router.navigate('/users/', {
+                    $f7.views.main.router.navigate("/users/", {
                         animate: true,
-                        pushState: true
+                        pushState: true,
                     });
                 });
             }
