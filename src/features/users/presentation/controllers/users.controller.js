@@ -12,6 +12,7 @@ import {
  */
 export default class UserController {
     constructor() {
+        this.users = []; // Initialize empty users array
         this.getAllUsersUseCase = new GetAllUsersUseCase();
         this.getUserByIdUseCase = new GetUserByIdUseCase();
         this.createUserUseCase = new CreateUserUseCase();
@@ -75,6 +76,23 @@ export default class UserController {
     }
 
     /**
+     * Show/hide empty state
+     * @param {boolean} show - Whether to show or hide the empty state
+     */
+    showEmptyState(show) {
+        const emptyStateElement = document.getElementById("users-empty-state");
+        const tableContainer = document.querySelector(".users-table-container");
+
+        if (emptyStateElement) {
+            emptyStateElement.style.display = show ? "block" : "none";
+        }
+
+        if (tableContainer) {
+            tableContainer.style.display = show ? "none" : "block";
+        }
+    }
+
+    /**
      * Handle logout action
      */
     handleLogout() {
@@ -104,8 +122,12 @@ export default class UserController {
     async loadUsers() {
         try {
             this.users = await this.getAllUsersUseCase.execute();
+            if (!this.users) {
+                this.users = [];
+            }
         } catch (error) {
             console.error("Error loading users:", error);
+            this.users = [];
             this.showError("Failed to load users");
         }
     }
@@ -113,83 +135,71 @@ export default class UserController {
     /**
      * Initialize Framework7 DataTable
      */
-    initDataTable() {
-        const tableData = this.users.map((user) => ({
-            id: user.id,
-            name: user.getFullName(),
-            email: user.email,
-            branch: user.branch,
-            account: user.account,
-            role: user.role,
-            userType: user.userType,
-            group: user.group,
-            createdAt: new Date(user.createdAt).toLocaleDateString(),
-            actions: `
-                <div class="data-table-actions">
-                    <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
-                        <i class="icon f7-icons">pencil</i> Edit
-                    </button>
-                    <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
-                        <i class="icon f7-icons">trash</i> Delete
-                    </button>
-                </div>
-            `,
-        }));
+    async initDataTable() {
+        // Check if we have users to display
+        if (!this.users || this.users.length === 0) {
+            this.showEmptyState(true);
+            return;
+        }
 
-        this.dataTable = this.app.dataTable.create({
-            el: ".users-data-table",
-            searchbar: true,
-            searchbarPlaceholder: "Search users...",
-            searchAll: true,
-            sortable: true,
-            pagination: true,
-            footer: true,
-            header: true,
-            headerActions: false,
-            data: tableData,
-            columns: [
-                {
-                    title: "Name",
-                    key: "name",
-                },
-                {
-                    title: "Email",
-                    key: "email",
-                },
-                {
-                    title: "Branch",
-                    key: "branch",
-                },
-                {
-                    title: "Account",
-                    key: "account",
-                },
-                {
-                    title: "Role",
-                    key: "role",
-                },
-                {
-                    title: "Type",
-                    key: "userType",
-                },
-                {
-                    title: "Group",
-                    key: "group",
-                },
-                {
-                    title: "Created",
-                    key: "createdAt",
-                },
-                {
-                    title: "Actions",
-                    key: "actions",
-                    sortable: false,
-                },
-            ],
-        });
+        // Hide empty state and show data table
+        this.showEmptyState(false);
+
+        // Wait for DOM to be ready
+        await new Promise(resolve => setTimeout(resolve, 50));
+
+        // Populate table body manually
+        this.populateTable();
+
+        // Create DataTable without complex configuration
+        try {
+            this.dataTable = this.app.dataTable.create({
+                el: ".users-data-table",
+                searchbar: true,
+                searchbarPlaceholder: "Search users...",
+            });
+        } catch (error) {
+            console.error("DataTable creation failed, continuing with basic table:", error);
+        }
     }
 
     /**
+     * Populate the table with user data
+     */
+    populateTable() {
+        const tbody = document.querySelector('.users-data-table tbody');
+        if (!tbody) {
+            console.error("Table body not found");
+            return;
+        }
+
+        tbody.innerHTML = '';
+
+        this.users.forEach(user => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${user.getFullName()}</td>
+                <td>${user.email}</td>
+                <td class="tablet-only">${user.branch}</td>
+                <td class="tablet-only">${user.account}</td>
+                <td>${user.role}</td>
+                <td class="desktop-only">${user.userType}</td>
+                <td class="desktop-only">${user.group}</td>
+                <td class="desktop-only">${new Date(user.createdAt).toLocaleDateString()}</td>
+                <td class="actions-column">
+                    <div class="data-table-actions">
+                        <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
+                            <i class="icon f7-icons">pencil</i> Edit
+                        </button>
+                        <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
+                            <i class="icon f7-icons">trash</i> Delete
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }    /**
      * Bind event listeners
      */
     bindEvents() {
@@ -656,29 +666,27 @@ export default class UserController {
     async refreshDataTable() {
         await this.loadUsers();
 
-        const tableData = this.users.map((user) => ({
-            id: user.id,
-            name: user.getFullName(),
-            email: user.email,
-            branch: user.branch,
-            account: user.account,
-            role: user.role,
-            userType: user.userType,
-            group: user.group,
-            createdAt: new Date(user.createdAt).toLocaleDateString(),
-            actions: `
-                <div class="data-table-actions">
-                    <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
-                        <i class="icon f7-icons">pencil</i> Edit
-                    </button>
-                    <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
-                        <i class="icon f7-icons">trash</i> Delete
-                    </button>
-                </div>
-            `,
-        }));
+        // Check if we have users to display
+        if (!this.users || this.users.length === 0) {
+            // Destroy existing data table if it exists
+            if (this.dataTable) {
+                this.dataTable.destroy();
+                this.dataTable = null;
+            }
+            this.showEmptyState(true);
+            return;
+        }
 
-        this.dataTable.replaceData(tableData);
+        // Hide empty state and show data table
+        this.showEmptyState(false);
+
+        // Populate table body manually
+        this.populateTable();
+
+        // If data table doesn't exist, create it (happens when switching from empty state)
+        if (!this.dataTable) {
+            this.initDataTable();
+        }
     }
 
     /**

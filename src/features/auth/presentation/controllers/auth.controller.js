@@ -69,7 +69,7 @@ export default class AuthController {
 
     async ensureAuth() {
         try {
-            console.debug("AuthController: verifying login status...");
+
             const loggedIn = await this.isUserLoggedIn();
             console.debug("AuthController: isUserLoggedIn ->", loggedIn);
             if (!loggedIn) {
