@@ -10,7 +10,6 @@ import { loadTemplate, injectCSS, renderTemplate } from "../../../shared/utils/t
 export default class AuthController {
     constructor(app) {
         this.app = app;
-        this.overlayTemplate = null;
         this.statusBannerTemplate = null;
         this.initializeTemplates();
         this.init();
@@ -21,22 +20,16 @@ export default class AuthController {
      */
     initializeTemplates() {
         try {
-            this.overlayTemplate = loadTemplate('./features/auth/presentation/templates/auth-overlay.f7');
             this.statusBannerTemplate = loadTemplate('./features/auth/presentation/templates/auth-status-banner.f7');
-
+            
             // Inject CSS
-            if (this.overlayTemplate.css) {
-                injectCSS(this.overlayTemplate.css, 'auth-overlay-styles');
-            }
             if (this.statusBannerTemplate.css) {
                 injectCSS(this.statusBannerTemplate.css, 'auth-status-banner-styles');
             }
         } catch (error) {
             console.error('Error loading auth templates:', error);
         }
-    }
-
-    init() {
+    }    init() {
         console.debug("AuthController: init");
         document.addEventListener(
             "page:init",
@@ -158,31 +151,6 @@ export default class AuthController {
                 if (prev) prev.remove();
 
                 document.body.appendChild(clone);
-
-                // Ensure overlay behind the cloned login screen
-                let overlay = document.getElementById("auth-login-overlay");
-                if (!overlay) {
-                    if (this.overlayTemplate && this.overlayTemplate.html) {
-                        const tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = this.overlayTemplate.html;
-                        overlay = tempDiv.firstElementChild;
-                    } else {
-                        // Fallback to inline creation
-                        overlay = document.createElement("div");
-                        overlay.id = "auth-login-overlay";
-                        overlay.style.position = "fixed";
-                        overlay.style.left = "0";
-                        overlay.style.top = "0";
-                        overlay.style.width = "100%";
-                        overlay.style.height = "100%";
-                        overlay.style.background = "rgba(0,0,0,0.5)";
-                        overlay.style.zIndex = "2147483646";
-                    }
-                }
-                // attach overlay if not present
-                if (!document.getElementById("auth-login-overlay")) {
-                    document.body.appendChild(overlay);
-                }
 
                 console.debug(
                     "AuthController fallback: cloned login screen appended to body"
@@ -323,6 +291,8 @@ export default class AuthController {
 
     async logUserOut() {
         await new LogoutUseCase(this.app).execute();
+        // Navigate back to login screen after logout
+        this.showLoginScreen();
     }
 
     async isUserLoggedIn() {

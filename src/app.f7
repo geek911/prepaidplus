@@ -20,95 +20,14 @@
                         </div>
                     </div>
                     <div class="page-content">
-                        <div class="block-title">Links</div>
-                        <div class="list links-list accordion-list">
+                        <div class="block-title">Navigation</div>
+                        <div class="list links-list">
                             <ul>
                                 <li>
-                                    <a href="/" class="panel-close"
-                                        >Dashboard</a
-                                    >
-                                </li>
-                                <li class="accordion-item">
-                                    <div class="accordion-item-toggle">
-                                        <a href="#">Merchants</a>
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Overview</a
-                                        >
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Create</a
-                                        >
-                                    </div>
-                                </li>
-                                <li class="accordion-item">
-                                    <div class="accordion-item-toggle">
-                                        <a href="#">Deposits</a>
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Overview</a
-                                        >
-                                    </div>
-                                </li>
-                                <li class="accordion-item">
-                                    <div class="accordion-item-toggle">
-                                        <a href="#">Reports</a>
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Overview</a
-                                        >
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Transactions</a
-                                        >
-                                    </div>
-                                </li>
-                                <li class="accordion-item">
-                                    <div class="accordion-item-toggle">
-                                        <a href="#">Admin</a>
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Overview</a
-                                        >
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/users" class="panel-close"
-                                            >Users</a
-                                        >
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Triggers</a
-                                        >
-                                    </div>
-                                    <div
-                                        class="accordion-item-content accordion-sub-item"
-                                    >
-                                        <a href="/" class="panel-close"
-                                            >Authorisation</a
-                                        >
+                                    <div class="item-content" id="merchants-nav-item">
+                                        <div class="item-inner">
+                                            <div class="item-title">Merchants</div>
+                                        </div>
                                     </div>
                                 </li>
                             </ul>
@@ -224,12 +143,51 @@
     .accordion-item.hidden {
         display: none !important;
     }
+
+    /* Clickable navigation items */
+    #merchants-nav-item {
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    #merchants-nav-item:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    #merchants-nav-item:active {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    #merchants-nav-item .item-title {
+        color: var(--f7-theme-color);
+        font-weight: 500;
+    }
 </style>
 
 <script>
     import AuthTemplate from "./features/auth/presentation/templates/auth.f7";
 
     export default (props, { $f7, $update }) => {
+        // Add navigation click handlers
+        const handleNavigation = () => {
+            const merchantsItem = document.getElementById('merchants-nav-item');
+            if (merchantsItem) {
+                merchantsItem.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Close the panel
+                    $f7.panel.close('left');
+                    // Navigate to users page without full page reload
+                    $f7.views.main.router.navigate('/users/', {
+                        animate: true,
+                        pushState: true
+                    });
+                });
+            }
+        };
+
+        // Initialize navigation handlers after DOM is ready
+        setTimeout(handleNavigation, 100);
+
         // Append the auth template HTML into the placeholder so the login screen
         // remains available globally as before. Call the template function to get
         // its rendered HTML string and insert it. Guard against DOM not ready.
