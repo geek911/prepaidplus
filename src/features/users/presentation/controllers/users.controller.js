@@ -6,13 +6,19 @@ import {
     UpdateUserUseCase,
     DeleteUserUseCase,
 } from "../../usecases/user.usecases.js";
-import { loadTemplate, injectCSS, renderTemplate } from "../../../shared/utils/template-loader.js";
+import {
+    loadTemplate,
+    injectCSS,
+    renderTemplate,
+} from "../../../shared/utils/template-loader.js";
 
 /**
  * User Controller for managing user CRUD operations
  */
 export default class UserController {
-    constructor() {
+    constructor(app, container = null) {
+        this.app = app; // Store app reference for navigation
+        this.container = container; // Store container reference for dependency injection (used in tests)
         this.users = []; // Initialize empty users array
         this.getAllUsersUseCase = new GetAllUsersUseCase();
         this.getUserByIdUseCase = new GetUserByIdUseCase();
@@ -32,6 +38,30 @@ export default class UserController {
         this.handleUpdateUser = this.handleUpdateUser.bind(this);
         this.handleDeleteUser = this.handleDeleteUser.bind(this);
         this.refreshDataTable = this.refreshDataTable.bind(this);
+
+        // Add page event listener for form handling
+        this.initializePageEvents();
+    }
+
+    /**
+     * Initialize page event listeners
+     */
+    initializePageEvents() {
+        document.addEventListener("page:init", (e) => {
+            const page = e.detail;
+            if (page.name === "user-form") {
+                this.initializeUserForm();
+            }
+        });
+    }
+
+    /**
+     * Initialize user form page
+     */
+    initializeUserForm() {
+        console.log("User form page initialized");
+        this.bindFormEvents();
+        this.initializeFormValidation();
     }
 
     /**
@@ -39,12 +69,14 @@ export default class UserController {
      */
     initializeTemplates() {
         try {
-            this.userRowTemplate = loadTemplate('./features/users/presentation/templates/user-table-row.f7');
+            this.userRowTemplate = loadTemplate(
+                "./features/users/presentation/templates/user-table-row.f7"
+            );
             if (this.userRowTemplate.css) {
-                injectCSS(this.userRowTemplate.css, 'user-table-row-styles');
+                injectCSS(this.userRowTemplate.css, "user-table-row-styles");
             }
         } catch (error) {
-            console.error('Error loading user templates:', error);
+            console.error("Error loading user templates:", error);
         }
     }
 
@@ -165,7 +197,7 @@ export default class UserController {
         this.showEmptyState(false);
 
         // Wait for DOM to be ready
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await new Promise((resolve) => setTimeout(resolve, 50));
 
         // Populate table body manually
         this.populateTable();
@@ -178,7 +210,10 @@ export default class UserController {
                 searchbarPlaceholder: "Search users...",
             });
         } catch (error) {
-            console.error("DataTable creation failed, continuing with basic table:", error);
+            console.error(
+                "DataTable creation failed, continuing with basic table:",
+                error
+            );
         }
     }
 
@@ -186,15 +221,15 @@ export default class UserController {
      * Populate the table with user data
      */
     populateTable() {
-        const tbody = document.querySelector('.users-data-table tbody');
+        const tbody = document.querySelector(".users-data-table tbody");
         if (!tbody) {
             console.error("Table body not found");
             return;
         }
 
-        tbody.innerHTML = '';
+        tbody.innerHTML = "";
 
-        this.users.forEach(user => {
+        this.users.forEach((user) => {
             if (this.userRowTemplate && this.userRowTemplate.html) {
                 // Use template with data
                 const rowData = {
@@ -206,17 +241,20 @@ export default class UserController {
                     role: user.role,
                     userType: user.userType,
                     group: user.group,
-                    createdAt: new Date(user.createdAt).toLocaleDateString()
+                    createdAt: new Date(user.createdAt).toLocaleDateString(),
                 };
 
-                const renderedRow = renderTemplate(this.userRowTemplate.html, rowData);
-                const tempDiv = document.createElement('div');
+                const renderedRow = renderTemplate(
+                    this.userRowTemplate.html,
+                    rowData
+                );
+                const tempDiv = document.createElement("div");
                 tempDiv.innerHTML = renderedRow;
                 const row = tempDiv.firstElementChild;
                 tbody.appendChild(row);
             } else {
                 // Fallback to inline HTML if template fails to load
-                const row = document.createElement('tr');
+                const row = document.createElement("tr");
                 row.innerHTML = `
                     <td>${user.getFullName()}</td>
                     <td>${user.email}</td>
@@ -240,14 +278,18 @@ export default class UserController {
                 tbody.appendChild(row);
             }
         });
-    }    /**
+    } /**
      * Bind event listeners
      */
     bindEvents() {
-        // Create user button
+        // Create user button - navigate to form instead of modal
         document.addEventListener("click", (e) => {
             if (e.target.closest("#create-user-btn")) {
-                this.showCreateUserModal();
+                console.log(
+                    "Create user button clicked, navigating to form..."
+                );
+                e.preventDefault();
+                this.navigateToCreateForm();
             }
 
             if (e.target.closest(".edit-user-btn")) {
@@ -283,6 +325,22 @@ export default class UserController {
                 this.handleUpdateUser(e.target);
             }
         });
+    }
+
+    /**
+     * Navigate to create user form
+     */
+    navigateToCreateForm() {
+        console.log("Navigating to create form...");
+        try {
+            this.app.views.main.router.navigate("/users/create", {
+                animate: true,
+                pushState: true,
+            });
+            console.log("Navigation successful");
+        } catch (error) {
+            console.error("Navigation error:", error);
+        }
     }
 
     /**
@@ -756,5 +814,206 @@ export default class UserController {
                 cssClass: "color-red",
             })
             .open();
+    }
+
+    /**
+     * Bind form events for user form page
+     */
+    bindFormEvents() {
+        // Bind save button clicks (both navbar and form button)
+        document.addEventListener("click", (e) => {
+            if (
+                e.target.closest("#save-user-btn") ||
+                e.target.closest("#save-user-btn-form")
+            ) {
+                e.preventDefault();
+                this.handleFormSave(e);
+            }
+
+            if (e.target.closest("#cancel-user-btn")) {
+                e.preventDefault();
+                this.handleFormCancel(e);
+            }
+        });
+
+        // Bind form submission
+        const form = document.getElementById("create-user-form");
+        if (form) {
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                this.handleFormSave(e);
+            });
+        }
+    }
+
+    /**
+     * Initialize form validation
+     */
+    initializeFormValidation() {
+        const form = document.getElementById("create-user-form");
+        if (!form) return;
+
+        // Add real-time validation to inputs
+        const inputs = form.querySelectorAll("input, select");
+        inputs.forEach((input) => {
+            input.addEventListener("blur", () => this.validateField(input));
+            input.addEventListener("input", () => this.clearFieldError(input));
+        });
+    }
+
+    /**
+     * Validate a single form field
+     */
+    validateField(field) {
+        const value = field.value.trim();
+        const fieldName = field.name;
+        let isValid = true;
+        let errorMessage = "";
+
+        // Clear previous errors
+        this.clearFieldError(field);
+
+        // Required field validation
+        if (field.hasAttribute("required") && !value) {
+            isValid = false;
+            errorMessage =
+                field.dataset.errorMessage || `${fieldName} is required`;
+        }
+
+        // Email validation
+        if (fieldName === "email" && value) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value)) {
+                isValid = false;
+                errorMessage = "Please enter a valid email address";
+            }
+        }
+
+        // Phone number validation
+        if (fieldName === "phoneNumber" && value) {
+            const phoneRegex = /^\+?[\d\s\-()]{10,}$/;
+            if (!phoneRegex.test(value)) {
+                isValid = false;
+                errorMessage = "Please enter a valid phone number";
+            }
+        }
+
+        if (!isValid) {
+            this.showFieldError(field, errorMessage);
+        }
+
+        return isValid;
+    }
+
+    /**
+     * Validate entire form
+     */
+    validateForm() {
+        const form = document.getElementById("create-user-form");
+        if (!form) return false;
+
+        const inputs = form.querySelectorAll(
+            "input[required], select[required]"
+        );
+        let isValid = true;
+
+        inputs.forEach((input) => {
+            if (!this.validateField(input)) {
+                isValid = false;
+            }
+        });
+
+        return isValid;
+    }
+
+    /**
+     * Show field error
+     */
+    showFieldError(field, message) {
+        const inputWrap = field.closest(".item-input-wrap");
+        const errorSpan = inputWrap.querySelector(".input-error-message");
+
+        if (errorSpan) {
+            errorSpan.textContent = message;
+            errorSpan.style.display = "block";
+        }
+
+        inputWrap.classList.add("input-error");
+        field.classList.add("input-error");
+    }
+
+    /**
+     * Clear field error
+     */
+    clearFieldError(field) {
+        const inputWrap = field.closest(".item-input-wrap");
+        const errorSpan = inputWrap.querySelector(".input-error-message");
+
+        if (errorSpan) {
+            errorSpan.textContent = "";
+            errorSpan.style.display = "none";
+        }
+
+        inputWrap.classList.remove("input-error");
+        field.classList.remove("input-error");
+    }
+
+    /**
+     * Handle form save
+     */
+    async handleFormSave(e) {
+        e.preventDefault();
+
+        if (!this.validateForm()) {
+            this.showError("Please fix the validation errors before saving");
+            return;
+        }
+
+        const form = document.getElementById("create-user-form");
+        const formData = new FormData(form);
+
+        const userData = {
+            firstName: formData.get("firstName"),
+            lastName: formData.get("lastName"),
+            email: formData.get("email"),
+            phoneNumber: formData.get("phoneNumber"),
+            role: formData.get("role"),
+            userType: formData.get("userType"),
+            branch: formData.get("branch"),
+            account: formData.get("account"),
+            group: formData.get("group"),
+        };
+
+        try {
+            // Show loading
+            const toast = this.app.toast.create({
+                text: "Creating user...",
+                position: "center",
+                closeTimeout: 3000,
+            });
+            toast.open();
+
+            // Create user
+            await this.createUserUseCase.execute(userData);
+
+            toast.close();
+
+            // Show success message
+            this.showSuccess("User created successfully!");
+
+            // Navigate back to users list
+            this.app.views.main.router.back();
+        } catch (error) {
+            console.error("Error creating user:", error);
+            this.showError(error.message || "Failed to create user");
+        }
+    }
+
+    /**
+     * Handle form cancel
+     */
+    handleFormCancel(e) {
+        e.preventDefault();
+        this.app.views.main.router.back();
     }
 }

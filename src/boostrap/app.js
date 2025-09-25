@@ -1,5 +1,6 @@
 import HomeController from "../features/home/presentation/controllers/home.controller.js";
 import AuthController from "../features/auth/presentation/controllers/auth.controller.js";
+import UserController from "../features/users/presentation/controllers/users.controller.js";
 import Framework7 from "framework7/bundle";
 import WorkerUtil from "../features/shared/utils/worker.util.js";
 import Chart from "chart.js/auto";
@@ -35,6 +36,7 @@ var app = new Framework7({
 app.on("init", function () {
     new HomeController(app); //start here
     new AuthController(app);
+    new UserController(app); // Initialize user controller for global page handling
     new WorkerUtil().registerServiceWorker();
 
     /**
@@ -282,5 +284,5 @@ app.on("init", function () {
     });
 });
 
-app.on("click", function () {});
+app.on("click", function () { });
 container.register();

@@ -1,0 +1,576 @@
+<template>
+    <div class="page" data-name="user-form">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner">
+                <div class="left">
+                    <a href="#" class="link back" aria-label="Back to users">
+                        <i class="icon f7-icons">chevron_left</i>
+                        <span>Back</span>
+                    </a>
+                </div>
+                <div class="title">Create User</div>
+                <div class="right">
+                    <a href="#" id="save-user-btn" class="link">
+                        <i class="icon f7-icons">checkmark</i>
+                        <span>Save</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <div class="user-form-container">
+                <div class="user-form-header">
+                    <h2>Add New User</h2>
+                    <p>Fill in the user information below</p>
+                </div>
+
+                <form
+                    id="create-user-form"
+                    class="list list-strong-ios list-dividers-ios list-outline-ios"
+                >
+                    <ul>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        First Name *
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="text"
+                                            name="firstName"
+                                            placeholder="Enter first name"
+                                            required
+                                            data-validate="required"
+                                            data-error-message="First name is required"
+                                        />
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Last Name *
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="text"
+                                            name="lastName"
+                                            placeholder="Enter last name"
+                                            required
+                                            data-validate="required"
+                                            data-error-message="Last name is required"
+                                        />
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Email Address *
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            placeholder="Enter email address"
+                                            required
+                                            data-validate="email"
+                                            data-error-message="Valid email address is required"
+                                        />
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Phone Number
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="tel"
+                                            name="phoneNumber"
+                                            placeholder="Enter phone number"
+                                            data-validate="phone"
+                                            data-error-message="Please enter a valid phone number"
+                                        />
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Role *
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <select
+                                            name="role"
+                                            required
+                                            data-validate="required"
+                                            data-error-message="Please select a role"
+                                        >
+                                            <option value="">
+                                                Select Role
+                                            </option>
+                                            <option value="Administrator">
+                                                Administrator
+                                            </option>
+                                            <option value="Manager">
+                                                Manager
+                                            </option>
+                                            <option value="User">User</option>
+                                            <option value="Viewer">
+                                                Viewer
+                                            </option>
+                                        </select>
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        User Type *
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <select
+                                            name="userType"
+                                            required
+                                            data-validate="required"
+                                            data-error-message="Please select a user type"
+                                        >
+                                            <option value="">
+                                                Select Type
+                                            </option>
+                                            <option value="Internal">
+                                                Internal
+                                            </option>
+                                            <option value="External">
+                                                External
+                                            </option>
+                                            <option value="Partner">
+                                                Partner
+                                            </option>
+                                        </select>
+                                        <span
+                                            class="input-error-message"
+                                        ></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Branch
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <select name="branch">
+                                            <option value="">
+                                                Select Branch
+                                            </option>
+                                            <option value="Main">
+                                                Main Branch
+                                            </option>
+                                            <option value="North">
+                                                North Branch
+                                            </option>
+                                            <option value="South">
+                                                South Branch
+                                            </option>
+                                            <option value="East">
+                                                East Branch
+                                            </option>
+                                            <option value="West">
+                                                West Branch
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Account
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <input
+                                            type="text"
+                                            name="account"
+                                            placeholder="Enter account identifier"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="item-content item-input">
+                                <div class="item-inner">
+                                    <div class="item-title item-label">
+                                        Group
+                                    </div>
+                                    <div class="item-input-wrap">
+                                        <select name="group">
+                                            <option value="">
+                                                Select Group
+                                            </option>
+                                            <option value="Finance">
+                                                Finance
+                                            </option>
+                                            <option value="Operations">
+                                                Operations
+                                            </option>
+                                            <option value="Sales">Sales</option>
+                                            <option value="Support">
+                                                Support
+                                            </option>
+                                            <option value="Management">
+                                                Management
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </form>
+
+                <div class="user-form-actions">
+                    <button
+                        type="button"
+                        id="create-user-submit"
+                        class="button button-fill"
+                    >
+                        Create User
+                    </button>
+                    <button
+                        type="button"
+                        class="button button-outline back-link"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style>
+    .user-form-container {
+        padding: 1rem;
+    }
+
+    .user-form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .user-form-header h2 {
+        color: var(--f7-theme-color);
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .user-form-header p {
+        color: var(--f7-text-color-secondary);
+        font-size: 0.9rem;
+    }
+
+    .user-form-actions {
+        padding: 2rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .user-form-actions .button {
+        font-weight: 600;
+    }
+
+    /* Form validation styles */
+    .item-input-wrap.input-invalid {
+        border-color: var(--f7-input-error-border-color);
+    }
+
+    .input-error-message {
+        color: var(--f7-input-error-text-color);
+        font-size: 0.8rem;
+        margin-top: 0.25rem;
+        display: block;
+        min-height: 1rem;
+    }
+
+    .item-input.item-input-invalid .item-label {
+        color: var(--f7-input-error-text-color);
+    }
+
+    /* Required field indicator */
+    .item-label::after {
+        content: "";
+    }
+
+    /* Responsive adjustments */
+    @media (min-width: 768px) {
+        .user-form-actions {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .user-form-actions .button {
+            flex: 1;
+            max-width: 200px;
+        }
+    }
+</style>
+
+<script>
+    import { CreateUserUseCase } from "../../usecases/user.usecases.js";
+    import UserModel from "../../data/models/user.model.js";
+
+    export default (props, { $f7, $on }) => {
+        let createUserUseCase;
+        let formValidator;
+
+        $on("pageInit", async () => {
+            try {
+                createUserUseCase = new CreateUserUseCase();
+                initializeForm();
+                bindFormEvents();
+            } catch (error) {
+                console.error("Error initializing user form:", error);
+                showError("Failed to initialize form");
+            }
+        });
+
+        $on("pageBeforeRemove", () => {
+            // Clean up event listeners if needed
+            if (formValidator) {
+                formValidator = null;
+            }
+        });
+
+        function initializeForm() {
+            // Initialize form validation
+            formValidator = {
+                validateField: validateField,
+                validateForm: validateForm,
+                showFieldError: showFieldError,
+                hideFieldError: hideFieldError,
+            };
+        }
+
+        function bindFormEvents() {
+            // Save button click
+            const saveBtn = document.getElementById("save-user-btn");
+            if (saveBtn) {
+                saveBtn.addEventListener("click", handleSaveUser);
+            }
+
+            // Form submit button click
+            const submitBtn = document.getElementById("create-user-submit");
+            if (submitBtn) {
+                submitBtn.addEventListener("click", handleSaveUser);
+            }
+
+            // Cancel button click
+            const cancelBtns = document.querySelectorAll(".back-link");
+            cancelBtns.forEach((btn) => {
+                btn.addEventListener("click", handleCancel);
+            });
+
+            // Real-time validation
+            const form = document.getElementById("create-user-form");
+            if (form) {
+                const inputs = form.querySelectorAll("input, select");
+                inputs.forEach((input) => {
+                    input.addEventListener("blur", () => validateField(input));
+                    input.addEventListener("input", () =>
+                        hideFieldError(input)
+                    );
+                });
+            }
+        }
+
+        function validateField(field) {
+            const value = field.value.trim();
+            const isRequired = field.hasAttribute("required");
+            const validateType = field.dataset.validate;
+            let isValid = true;
+            let errorMessage = "";
+
+            // Check required fields
+            if (isRequired && !value) {
+                isValid = false;
+                errorMessage =
+                    field.dataset.errorMessage || `${field.name} is required`;
+            }
+
+            // Email validation
+            else if (validateType === "email" && value) {
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailPattern.test(value)) {
+                    isValid = false;
+                    errorMessage = "Please enter a valid email address";
+                }
+            }
+
+            // Phone validation
+            else if (validateType === "phone" && value) {
+                const phonePattern = /^[\+]?[1-9][\d]{0,15}$/;
+                if (!phonePattern.test(value.replace(/\D/g, ""))) {
+                    isValid = false;
+                    errorMessage = "Please enter a valid phone number";
+                }
+            }
+
+            if (!isValid) {
+                showFieldError(field, errorMessage);
+            } else {
+                hideFieldError(field);
+            }
+
+            return isValid;
+        }
+
+        function validateForm() {
+            const form = document.getElementById("create-user-form");
+            if (!form) return false;
+
+            const inputs = form.querySelectorAll(
+                "input[required], select[required]"
+            );
+            let isValid = true;
+
+            inputs.forEach((input) => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        function showFieldError(field, message) {
+            const itemWrap = field.closest(".item-input-wrap");
+            const errorSpan = itemWrap?.querySelector(".input-error-message");
+
+            if (itemWrap) {
+                itemWrap.classList.add("input-invalid");
+            }
+
+            if (errorSpan) {
+                errorSpan.textContent = message;
+                errorSpan.style.display = "block";
+            }
+        }
+
+        function hideFieldError(field) {
+            const itemWrap = field.closest(".item-input-wrap");
+            const errorSpan = itemWrap?.querySelector(".input-error-message");
+
+            if (itemWrap) {
+                itemWrap.classList.remove("input-invalid");
+            }
+
+            if (errorSpan) {
+                errorSpan.textContent = "";
+                errorSpan.style.display = "none";
+            }
+        }
+
+        async function handleSaveUser(e) {
+            e.preventDefault();
+
+            // Validate form
+            if (!validateForm()) {
+                showError("Please correct the errors in the form");
+                return;
+            }
+
+            const form = document.getElementById("create-user-form");
+            const formData = new FormData(form);
+
+            // Create user object
+            const userData = {
+                firstName: formData.get("firstName"),
+                lastName: formData.get("lastName"),
+                email: formData.get("email"),
+                phoneNumber: formData.get("phoneNumber"),
+                role: formData.get("role"),
+                userType: formData.get("userType"),
+                branch: formData.get("branch"),
+                account: formData.get("account"),
+                group: formData.get("group"),
+            };
+
+            try {
+                // Show loading
+                const toast = $f7.toast.create({
+                    text: "Creating user...",
+                    position: "center",
+                    closeTimeout: 3000,
+                });
+                toast.open();
+
+                // Create user
+                const newUser = await createUserUseCase.execute(userData);
+
+                toast.close();
+
+                // Show success message
+                const successToast = $f7.toast.create({
+                    text: "User created successfully!",
+                    position: "center",
+                    closeTimeout: 2000,
+                });
+                successToast.open();
+
+                // Navigate back to users list
+                $f7.views.main.router.back();
+            } catch (error) {
+                console.error("Error creating user:", error);
+                showError(error.message || "Failed to create user");
+            }
+        }
+
+        function handleCancel(e) {
+            e.preventDefault();
+            $f7.views.main.router.back();
+        }
+
+        function showError(message) {
+            $f7.dialog.alert(message, "Error");
+        }
+
+        return $render;
+    };
+</script>

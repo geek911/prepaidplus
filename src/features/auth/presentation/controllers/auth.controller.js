@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import EventService from "../../../shared/services/event.service";
 import FormUtil from "../../../shared/utils/form.util";
 import UserRequest from "../../data/models/user-request.model";
@@ -5,7 +6,11 @@ import LoginUseCase from "../../usecases/login.usecase";
 import LogoutUseCase from "../../usecases/logout.usecase";
 import VerifyLoginUseCase from "../../usecases/verify-auth.usecase";
 import ForgotPasswordUseCase from "../../usecases/forgot-password.usecase";
-import { loadTemplate, injectCSS, renderTemplate } from "../../../shared/utils/template-loader.js";
+import {
+    loadTemplate,
+    injectCSS,
+    // renderTemplate,
+} from "../../../shared/utils/template-loader.js";
 
 export default class AuthController {
     constructor(app) {
@@ -20,16 +25,22 @@ export default class AuthController {
      */
     initializeTemplates() {
         try {
-            this.statusBannerTemplate = loadTemplate('./features/auth/presentation/templates/auth-status-banner.f7');
+            this.statusBannerTemplate = loadTemplate(
+                "./features/auth/presentation/templates/auth-status-banner.f7"
+            );
 
             // Inject CSS
             if (this.statusBannerTemplate.css) {
-                injectCSS(this.statusBannerTemplate.css, 'auth-status-banner-styles');
+                injectCSS(
+                    this.statusBannerTemplate.css,
+                    "auth-status-banner-styles"
+                );
             }
         } catch (error) {
-            console.error('Error loading auth templates:', error);
+            console.error("Error loading auth templates:", error);
         }
-    } init() {
+    }
+    init() {
         console.debug("AuthController: init");
         document.addEventListener(
             "page:init",
@@ -86,7 +97,6 @@ export default class AuthController {
 
     async ensureAuth() {
         try {
-
             const loggedIn = await this.isUserLoggedIn();
             console.debug("AuthController: isUserLoggedIn ->", loggedIn);
             if (!loggedIn) {
@@ -167,13 +177,19 @@ export default class AuthController {
         try {
             let el = document.getElementById("auth-status-banner");
             if (!el) {
-                if (this.statusBannerTemplate && this.statusBannerTemplate.html) {
-                    const renderedBanner = renderTemplate(this.statusBannerTemplate.html, {
-                        statusText: `Auth: ${text}`
-                    });
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = renderedBanner;
-                    el = tempDiv.firstElementChild;
+                if (
+                    this.statusBannerTemplate &&
+                    this.statusBannerTemplate.html
+                ) {
+                    // const renderedBanner = renderTemplate(
+                    //     this.statusBannerTemplate.html,
+                    //     {
+                    //         statusText: `Auth: ${text}`,
+                    //     }
+                    // );
+                    // const tempDiv = document.createElement("div");
+                    // tempDiv.innerHTML = renderedBanner;
+                    // el = tempDiv.firstElementChild;
                 } else {
                     // Fallback to inline creation
                     el = document.createElement("div");
@@ -187,11 +203,11 @@ export default class AuthController {
                     el.style.zIndex = "2147483648";
                     el.style.borderRadius = "4px";
                     el.style.fontSize = "12px";
-                    el.textContent = `Auth: ${text}`;
+                    // el.textContent = `Auth: ${text}`;
                 }
                 document.body.appendChild(el);
             } else {
-                el.textContent = `Auth: ${text}`;
+                // el.textContent = `Auth: ${text}`;
             }
         } catch (err) {
             // ignore DOM errors
@@ -275,6 +291,11 @@ export default class AuthController {
         if (success) {
             try {
                 this.closeLoginScreen();
+                // Navigate to users page after successful login
+                this.app.views.main.router.navigate("/users/", {
+                    animate: true,
+                    pushState: true,
+                });
             } catch {
                 // ignore
             }
@@ -293,6 +314,10 @@ export default class AuthController {
         await new LogoutUseCase(this.app).execute();
         // Navigate back to login screen after logout
         this.showLoginScreen();
+        // Refresh the page to clear any cached state
+        setTimeout(() => {
+            window.location.reload();
+        }, 500);
     }
 
     async isUserLoggedIn() {

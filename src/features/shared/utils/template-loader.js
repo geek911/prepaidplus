@@ -11,29 +11,37 @@
 export function loadTemplate(templatePath) {
     try {
         // For Node.js environment (testing) - synchronous loading
-        if (typeof window === 'undefined') {
+        if (typeof window === "undefined") {
             try {
-                const fs = require('fs');
-                const path = require('path');
+                const fs = require("fs");
+                const path = require("path");
 
                 // Handle relative paths from the workspace root
-                const fullPath = path.resolve(process.cwd(), 'src', templatePath);
-                const content = fs.readFileSync(fullPath, 'utf-8');
+                const fullPath = path.resolve(
+                    process.cwd(),
+                    "src",
+                    templatePath
+                );
+                const content = fs.readFileSync(fullPath, "utf-8");
                 return parseTemplate(content);
             } catch (nodeError) {
-                console.error(`Node.js template loading failed for ${templatePath}:`, nodeError);
-                return { html: '', css: '' };
+                console.error(
+                    `Node.js template loading failed for ${templatePath}:`,
+                    nodeError
+                );
+                return { html: "", css: "" };
             }
         }
 
         // For browser environment - would typically use fetch or pre-bundled templates
         // For now, return empty to allow graceful fallback
-        console.warn(`Browser template loading not implemented for ${templatePath}`);
-        return { html: '', css: '' };
-
+        console.warn(
+            `Browser template loading not implemented for ${templatePath}`
+        );
+        return { html: "", css: "" };
     } catch (error) {
         console.error(`Error loading template ${templatePath}:`, error);
-        return { html: '', css: '' };
+        return { html: "", css: "" };
     }
 }
 
@@ -48,8 +56,8 @@ function parseTemplate(content) {
     const styleMatch = content.match(/<style>([\s\S]*?)<\/style>/);
 
     return {
-        html: templateMatch ? templateMatch[1].trim() : '',
-        css: styleMatch ? styleMatch[1].trim() : ''
+        html: templateMatch ? templateMatch[1].trim() : "",
+        css: styleMatch ? styleMatch[1].trim() : "",
     };
 }
 
@@ -58,8 +66,8 @@ function parseTemplate(content) {
  * @param {string} css - CSS content to inject
  * @param {string} id - Unique ID for the style element
  */
-export function injectCSS(css, id = 'dynamic-styles') {
-    if (!css || typeof document === 'undefined') return;
+export function injectCSS(css, id = "dynamic-styles") {
+    if (!css || typeof document === "undefined") return;
 
     // Remove existing style with same ID
     const existingStyle = document.getElementById(id);
@@ -68,7 +76,7 @@ export function injectCSS(css, id = 'dynamic-styles') {
     }
 
     // Create and inject new style element
-    const styleElement = document.createElement('style');
+    const styleElement = document.createElement("style");
     styleElement.id = id;
     styleElement.textContent = css;
     document.head.appendChild(styleElement);
@@ -81,7 +89,7 @@ export function injectCSS(css, id = 'dynamic-styles') {
  * @returns {string} - Rendered template string
  */
 export function renderTemplate(template, data = {}) {
-    if (!template) return '';
+    if (!template) return "";
 
     return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
         return data[key] !== undefined ? data[key] : match;
@@ -94,9 +102,9 @@ export function renderTemplate(template, data = {}) {
  * @returns {DocumentFragment} - Document fragment with parsed elements
  */
 export function createElementFromTemplate(templateString) {
-    if (typeof document === 'undefined') return null;
+    if (typeof document === "undefined") return null;
 
-    const template = document.createElement('template');
+    const template = document.createElement("template");
     template.innerHTML = templateString.trim();
     return template.content;
 }
@@ -109,10 +117,10 @@ export function createElementFromTemplate(templateString) {
  * @param {Array<string>} allStates - All possible states to remove
  */
 export function toggleState(element, baseClass, state, allStates = []) {
-    if (!element || typeof element.classList === 'undefined') return;
+    if (!element || typeof element.classList === "undefined") return;
 
     // Remove all state classes
-    allStates.forEach(s => {
+    allStates.forEach((s) => {
         element.classList.remove(`${baseClass}-${s}`);
     });
 
@@ -127,5 +135,5 @@ export default {
     injectCSS,
     renderTemplate,
     createElementFromTemplate,
-    toggleState
+    toggleState,
 };

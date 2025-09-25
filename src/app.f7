@@ -163,9 +163,18 @@
         background-color: rgba(0, 0, 0, 0.1);
     }
 
+    #merchants-nav-item.selected {
+        background-color: #ffd700; /* Yellow background for selected state */
+    }
+
     #merchants-nav-item .item-title {
         color: var(--f7-theme-color);
         font-weight: 500;
+    }
+
+    #merchants-nav-item.selected .item-title {
+        color: #333 !important; /* Darker text on yellow background */
+        font-weight: 600;
     }
 </style>
 
@@ -186,12 +195,33 @@
                         animate: true,
                         pushState: true,
                     });
+                    // Mark as selected
+                    merchantsItem.classList.add("selected");
                 });
             }
         };
 
+        // Function to update selected navigation item based on current route
+        const updateSelectedNavigation = () => {
+            const merchantsItem = document.getElementById("merchants-nav-item");
+            if (!merchantsItem) return;
+
+            const currentRoute = $f7.views.main.router.currentRoute;
+            if (currentRoute && currentRoute.path === "/users/") {
+                merchantsItem.classList.add("selected");
+            } else {
+                merchantsItem.classList.remove("selected");
+            }
+        };
+
+        // Listen for route changes to update selected navigation
+        $f7.on("routeChanged", updateSelectedNavigation);
+
         // Initialize navigation handlers after DOM is ready
-        setTimeout(handleNavigation, 100);
+        setTimeout(() => {
+            handleNavigation();
+            updateSelectedNavigation();
+        }, 100);
 
         // Append the auth template HTML into the placeholder so the login screen
         // remains available globally as before. Call the template function to get
