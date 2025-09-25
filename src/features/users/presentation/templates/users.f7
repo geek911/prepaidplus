@@ -1,0 +1,1304 @@
+<template>
+    <div class="page" data-name="users">
+        <div class="navbar">
+            <div class="navbar-bg"></div>
+            <div class="navbar-inner">
+                <div class="left">
+                    <a
+                        href="#"
+                        class="link icon-only panel-open"
+                        data-panel="left"
+                        aria-label="Open navigation menu"
+                    >
+                        <i class="icon f7-icons if-not-md">menu</i>
+                        <i class="icon material-icons if-md">menu</i>
+                    </a>
+                </div>
+                <div class="title">Users Management</div>
+                <div class="right">
+                    <a href="#" class="link icon-only" aria-label="Profile">
+                        <i class="icon f7-icons">person_crop_circle</i>
+                    </a>
+                    <!-- Logout button placed next to avatar -->
+                    <button
+                        type="button"
+                        id="users-action-logout"
+                        class="button button-small"
+                        aria-label="Logout"
+                    >
+                        <i class="icon f7-icons">arrow_right_circle</i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-content">
+            <!-- Page header with create button -->
+            <div class="users-header">
+                <div class="users-header-content">
+                    <div class="users-header-info">
+                        <h1 class="users-title">Users</h1>
+                        <p class="users-subtitle">
+                            Manage system users and their permissions
+                        </p>
+                    </div>
+                    <div class="users-header-actions">
+                        <button
+                            id="create-user-btn"
+                            class="button button-fill create-user-button"
+                        >
+                            <i class="icon f7-icons">plus</i>
+                            <span>Create User</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading indicator -->
+            <div id="users-loading" class="users-loading" style="display: none">
+                <div class="preloader"></div>
+                <p>Loading users...</p>
+            </div>
+
+            <!-- Data Table Container -->
+            <div class="users-table-container">
+                <div class="data-table users-data-table card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable-cell">Name</th>
+                                    <th class="sortable-cell">Email</th>
+                                    <th class="sortable-cell tablet-only">
+                                        Branch
+                                    </th>
+                                    <th class="sortable-cell tablet-only">
+                                        Account
+                                    </th>
+                                    <th class="sortable-cell">Role</th>
+                                    <th class="sortable-cell desktop-only">
+                                        Type
+                                    </th>
+                                    <th class="sortable-cell desktop-only">
+                                        Group
+                                    </th>
+                                    <th class="sortable-cell desktop-only">
+                                        Created
+                                    </th>
+                                    <th
+                                        class="sortable-cell-disable actions-column"
+                                    >
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div
+                id="users-empty-state"
+                class="users-empty-state"
+                style="display: none"
+            >
+                <div class="empty-state-content">
+                    <div class="empty-state-icon">
+                        <i class="icon f7-icons">person_3</i>
+                    </div>
+                    <h3 class="empty-state-title">No Users Found</h3>
+                    <p class="empty-state-description">
+                        There are no users to display. Create your first user to
+                        get started.
+                    </p>
+                    <button
+                        id="empty-state-create-btn"
+                        class="button button-fill empty-state-button"
+                    >
+                        <i class="icon f7-icons">plus</i>
+                        <span>Create First User</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style>
+    /* ===== BASE STYLES ===== */
+    .page[data-name="users"] {
+        background-color: var(--f7-page-bg-color);
+    }
+
+    /* ===== NAVBAR CONSISTENCY ===== */
+    .navbar-inner .right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #users-action-logout {
+        height: 34px;
+        line-height: 18px;
+        padding: 6px 8px;
+        border-radius: 6px;
+    }
+
+    #users-action-logout .icon {
+        font-size: 16px;
+    }
+
+    #users-action-logout span {
+        margin-left: 6px;
+        font-size: 13px;
+    }
+
+    /* ===== HEADER SECTION ===== */
+    .users-header {
+        background: var(--f7-card-bg-color);
+        border-bottom: 1px solid var(--f7-list-border-color);
+        padding: 24px 16px 16px 16px;
+        margin-bottom: 16px;
+    }
+
+    .users-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        max-width: 1200px;
+        margin: 0 auto;
+        gap: 20px;
+    }
+
+    .users-header-info {
+        flex: 1;
+    }
+
+    .users-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--f7-text-color);
+        line-height: 1.2;
+    }
+
+    .users-subtitle {
+        margin: 8px 0 0 0;
+        font-size: 16px;
+        color: var(--f7-text-color-secondary);
+        line-height: 1.4;
+    }
+
+    .users-header-actions {
+        flex-shrink: 0;
+    }
+
+    .create-user-button {
+        min-width: 160px;
+        height: 44px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 0 20px;
+        transition: all 0.2s ease;
+    }
+
+    .create-user-button i {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+
+    .create-user-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ===== LOADING STATE ===== */
+    .users-loading {
+        text-align: center;
+        padding: 40px 20px;
+        background: var(--f7-card-bg-color);
+        border-radius: 12px;
+        margin: 16px;
+    }
+
+    .users-loading .preloader {
+        width: 32px;
+        height: 32px;
+        margin: 0 auto 16px auto;
+    }
+
+    .users-loading p {
+        margin: 0;
+        color: var(--f7-text-color-secondary);
+        font-size: 16px;
+    }
+
+    /* ===== TABLE CONTAINER ===== */
+    .users-table-container {
+        margin: 0 16px 16px 16px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .users-data-table {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        margin: 0;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .users-data-table table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px; /* Ensures horizontal scroll on small screens */
+    }
+
+    /* ===== TABLE HEADERS ===== */
+    .users-data-table th {
+        background: var(--f7-list-bg-color);
+        padding: 16px 12px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--f7-text-color);
+        text-align: left;
+        border-bottom: 2px solid var(--f7-list-border-color);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        white-space: nowrap;
+    }
+
+    .users-data-table th.actions-column {
+        width: 140px;
+        text-align: center;
+    }
+
+    /* ===== TABLE CELLS ===== */
+    .users-data-table td {
+        padding: 16px 12px;
+        font-size: 14px;
+        color: var(--f7-text-color);
+        background: var(--f7-card-bg-color);
+        border-bottom: 1px solid var(--f7-list-border-color);
+        vertical-align: middle;
+    }
+
+    .users-data-table tr:hover td {
+        background: var(--f7-list-hover-bg-color);
+    }
+
+    .users-data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .data-table-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        flex-wrap: nowrap;
+    }
+
+    .data-table-actions .button {
+        min-width: 36px;
+        height: 32px;
+        font-size: 11px;
+        padding: 6px 8px;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .data-table-actions .button i {
+        font-size: 14px;
+    }
+
+    .data-table-actions .button-fill {
+        margin-right: 2px;
+    }
+
+    .data-table-actions .button:hover {
+        transform: translateY(-1px);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .users-empty-state {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        padding: 40px 20px;
+    }
+
+    .empty-state-content {
+        text-align: center;
+        max-width: 400px;
+    }
+
+    .empty-state-icon {
+        margin-bottom: 24px;
+    }
+
+    .empty-state-icon i {
+        font-size: 64px;
+        color: var(--f7-text-color-secondary);
+        opacity: 0.6;
+    }
+
+    .empty-state-title {
+        margin: 0 0 12px 0;
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--f7-text-color);
+    }
+
+    .empty-state-description {
+        margin: 0 0 32px 0;
+        font-size: 16px;
+        color: var(--f7-text-color-secondary);
+        line-height: 1.5;
+    }
+
+    .empty-state-button {
+        min-width: 180px;
+        height: 48px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .empty-state-button i {
+        margin-right: 8px;
+        font-size: 18px;
+    }
+
+    /* ===== FORM STYLING IN MODALS ===== */
+    .user-form-modal {
+        border-radius: 16px 16px 0 0;
+    }
+
+    .user-form-modal .toolbar {
+        background: var(--f7-card-bg-color);
+        border-bottom: 1px solid var(--f7-list-border-color);
+    }
+
+    .user-form-modal .toolbar .title {
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .user-form-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 16px 24px 16px;
+    }
+
+    .user-form-header {
+        text-align: center;
+        margin-bottom: 32px;
+        padding-top: 16px;
+    }
+
+    .user-form-header h2 {
+        margin: 0 0 8px 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--f7-text-color);
+    }
+
+    .user-form-header p {
+        margin: 0;
+        font-size: 16px;
+        color: var(--f7-text-color-secondary);
+    }
+
+    .form-section {
+        margin-bottom: 32px;
+    }
+
+    .section-title {
+        margin: 0 0 20px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--f7-text-color);
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--f7-theme-color);
+        display: inline-block;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .form-group.full-width {
+        flex: 1 1 100%;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--f7-text-color);
+    }
+
+    .form-input-wrapper,
+    .form-select-wrapper {
+        position: relative;
+    }
+
+    .form-input,
+    .form-select {
+        width: 100%;
+        padding: 16px 48px 16px 16px;
+        border: 2px solid #e2e2e2;
+        border-radius: 12px;
+        background: #ffffff;
+        font-size: 16px;
+        color: var(--f7-text-color);
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--f7-theme-color);
+        box-shadow: 0 0 0 4px rgba(var(--f7-theme-color-rgb), 0.1);
+        background: #fafafa;
+    }
+
+    .form-input:hover,
+    .form-select:hover {
+        border-color: #cccccc;
+    }
+
+    .form-input::placeholder {
+        color: #999999;
+        opacity: 1;
+    }
+
+    .input-icon,
+    .select-icon {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+        color: var(--f7-text-color-secondary);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .form-select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        cursor: pointer;
+    }
+
+    .select-icon {
+        font-size: 16px;
+    }
+
+    .form-help-text {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--f7-text-color-secondary);
+        font-style: italic;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        padding-top: 24px;
+        border-top: 1px solid var(--f7-list-border-color);
+        margin-top: 32px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 120px;
+    }
+
+    .btn-primary {
+        background: var(--f7-theme-color);
+        color: white;
+        border-color: var(--f7-theme-color);
+    }
+
+    .btn-primary:hover {
+        background: var(--f7-theme-color-shade);
+        border-color: var(--f7-theme-color-shade);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(var(--f7-theme-color-rgb), 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--f7-card-bg-color);
+        color: var(--f7-text-color);
+        border-color: var(--f7-input-border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--f7-list-hover-bg-color);
+        border-color: var(--f7-text-color-secondary);
+        transform: translateY(-1px);
+    }
+
+    .btn i {
+        font-size: 18px;
+    }
+
+    /* Legacy form support - keeping for backward compatibility */
+    .sheet-modal .item-input input,
+    .sheet-modal .item-input select {
+        font-size: 16px;
+        padding: 12px 16px;
+        border: 2px solid #e2e2e2;
+        border-radius: 8px;
+        background: #ffffff;
+        transition: all 0.3s ease;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sheet-modal .item-input input:focus,
+    .sheet-modal .item-input select:focus {
+        border-color: var(--f7-theme-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(var(--f7-theme-color-rgb), 0.1);
+        background: #fafafa;
+    }
+
+    .sheet-modal .item-input input:hover,
+    .sheet-modal .item-input select:hover {
+        border-color: #cccccc;
+    }
+
+    .sheet-modal .item-input input::placeholder {
+        color: #999999;
+        opacity: 1;
+    }
+
+    /* Enhanced select styling */
+    .sheet-modal .item-input select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px 12px;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    .sheet-modal .item-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+        color: var(--f7-text-color);
+    }
+
+    .sheet-modal .button[type="submit"] {
+        margin-top: 24px;
+        height: 48px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .sheet-modal .button[type="submit"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Form validation states */
+    .sheet-modal .item-input input:invalid:not(:placeholder-shown),
+    .sheet-modal .item-input select:invalid {
+        border-color: #ff3b30;
+        background: #fff5f5;
+    }
+
+    .sheet-modal .item-input input:valid:not(:placeholder-shown),
+    .sheet-modal .item-input select:valid {
+        border-color: #34c759;
+        background: #f0fff4;
+    }
+
+    /* ===== POPUP MODAL STYLING ===== */
+    .popup {
+        width: 90%;
+        max-width: 600px;
+        height: auto;
+        max-height: 90vh;
+        margin: auto;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .popup .navbar {
+        background: var(--f7-navbar-bg-color);
+        border-bottom: 1px solid var(--f7-navbar-border-color);
+    }
+
+    .popup .navbar .title {
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .popup .page-content {
+        background: var(--f7-page-bg-color);
+        overflow-y: auto;
+    }
+
+    /* ===== MATERIAL DESIGN INPUT STYLING ===== */
+    .popup .user-form-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 16px 20px 24px 20px;
+    }
+
+    .popup .user-form-header {
+        text-align: center;
+        margin-bottom: 24px;
+        padding-top: 8px;
+    }
+
+    .popup .user-form-header h2 {
+        margin: 0 0 8px 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--f7-text-color);
+    }
+
+    .popup .user-form-header p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--f7-text-color-secondary);
+    }
+
+    .popup .form-section {
+        margin-bottom: 24px;
+    }
+
+    .popup .section-title {
+        margin: 0 0 16px 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--f7-theme-color);
+        padding-bottom: 4px;
+        border-bottom: 2px solid var(--f7-theme-color);
+        display: inline-block;
+    }
+
+    /* Material Design List Styling */
+    .popup .list.no-hairlines {
+        margin: 0;
+        background: transparent;
+    }
+
+    .popup .list.no-hairlines ul {
+        background: transparent;
+    }
+
+    .popup .list.no-hairlines .item-content {
+        background: transparent;
+    }
+
+    .popup .list.no-hairlines .item-inner {
+        border-bottom: none !important;
+        padding-right: 0;
+        padding-left: 0;
+    }
+
+    /* Material Design Input Outline */
+    .popup .item-input-outline .item-inner {
+        border: 2px solid var(--f7-input-border-color);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        padding: 4px 16px;
+        background: var(--f7-input-bg-color);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .popup .item-input-outline .item-inner:focus-within {
+        border-color: var(--f7-theme-color);
+        box-shadow: 0 0 0 4px rgba(var(--f7-theme-color-rgb), 0.1);
+        background: var(--f7-card-bg-color);
+    }
+
+    .popup .item-input-outline .item-title {
+        position: absolute;
+        top: -10px;
+        left: 12px;
+        background: var(--f7-page-bg-color);
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--f7-theme-color);
+        z-index: 10;
+        transition: all 0.3s ease;
+    }
+
+    .popup .item-input-outline .item-input-wrap {
+        margin: 0;
+        padding: 8px 0;
+    }
+
+    .popup .item-input-outline input,
+    .popup .item-input-outline select {
+        border: none;
+        background: transparent;
+        font-size: 16px;
+        color: var(--f7-text-color);
+        padding: 8px 0;
+        outline: none;
+        width: 100%;
+    }
+
+    .popup .item-input-outline input::placeholder {
+        color: var(--f7-input-placeholder-color);
+        opacity: 0.7;
+    }
+
+    .popup .item-input-outline select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0,0 L6,6 L12,0' fill='%23999'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        background-size: 12px;
+        padding-right: 24px;
+    }
+
+    /* Form Actions */
+    .popup .form-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 1px solid var(--f7-list-border-color);
+        margin-top: 24px;
+        flex-wrap: wrap;
+    }
+
+    .popup .form-actions .button {
+        min-width: 120px;
+        height: 44px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .popup .form-actions .button i {
+        font-size: 16px;
+    }
+
+    .popup .form-actions .button-fill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(var(--f7-theme-color-rgb), 0.3);
+    }
+
+    .popup .form-actions .button-outline:hover {
+        transform: translateY(-1px);
+    }
+
+    /* ===== RESPONSIVE BREAKPOINTS ===== */
+
+    /* Tablet styles (768px - 1024px) */
+    @media (max-width: 1024px) {
+        .users-header {
+            padding: 20px 16px 16px 16px;
+        }
+
+        .users-title {
+            font-size: 24px;
+        }
+
+        .users-subtitle {
+            font-size: 14px;
+        }
+
+        .create-user-button {
+            min-width: 140px;
+            height: 40px;
+            font-size: 15px;
+        }
+
+        .users-table-container {
+            margin: 0 12px 12px 12px;
+        }
+    }
+
+    /* Mobile landscape and small tablets (481px - 768px) */
+    @media (max-width: 768px) {
+        .users-header-content {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .users-header-actions {
+            width: 100%;
+        }
+
+        .create-user-button {
+            width: 100%;
+            min-width: auto;
+        }
+
+        /* Hide tablet-only columns */
+        .users-data-table th.tablet-only,
+        .users-data-table td:nth-child(3), /* Branch */
+        .users-data-table td:nth-child(4)  /* Account */ {
+            display: none;
+        }
+
+        .users-data-table table {
+            min-width: 600px;
+        }
+
+        .data-table-actions {
+            gap: 4px;
+        }
+
+        .data-table-actions .button {
+            min-width: 32px;
+            height: 28px;
+            font-size: 10px;
+            padding: 4px 6px;
+        }
+
+        .empty-state-icon i {
+            font-size: 56px;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+        }
+
+        .empty-state-description {
+            font-size: 14px;
+        }
+
+        /* Form responsive styles */
+        .popup {
+            width: 95%;
+            max-height: 85vh;
+        }
+
+        .popup .user-form-container {
+            padding: 0 12px 20px 12px;
+        }
+
+        .popup .user-form-header h2 {
+            font-size: 20px;
+        }
+
+        .popup .user-form-header p {
+            font-size: 14px;
+        }
+
+        .popup .form-section {
+            margin-bottom: 20px;
+        }
+
+        .popup .section-title {
+            font-size: 15px;
+        }
+
+        .popup .form-actions {
+            flex-direction: column-reverse;
+            gap: 8px;
+        }
+
+        .popup .form-actions .button {
+            width: 100%;
+            min-width: auto;
+            justify-content: center;
+        }
+    }
+
+    /* Mobile portrait (up to 480px) */
+    @media (max-width: 480px) {
+        .users-header {
+            padding: 16px 12px 12px 12px;
+        }
+
+        .users-title {
+            font-size: 22px;
+        }
+
+        .users-subtitle {
+            font-size: 13px;
+        }
+
+        .users-table-container {
+            margin: 0 8px 8px 8px;
+        }
+
+        .users-data-table {
+            border-radius: 8px;
+        }
+
+        /* Hide desktop-only columns */
+        .users-data-table th.desktop-only,
+        .users-data-table td:nth-child(6), /* Type */
+        .users-data-table td:nth-child(7), /* Group */
+        .users-data-table td:nth-child(8)  /* Created */ {
+            display: none;
+        }
+
+        .users-data-table table {
+            min-width: 400px;
+        }
+
+        .users-data-table th,
+        .users-data-table td {
+            padding: 12px 8px;
+            font-size: 13px;
+        }
+
+        .users-data-table th.actions-column {
+            width: 100px;
+        }
+
+        /* Stack action buttons vertically on very small screens */
+        .data-table-actions {
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .data-table-actions .button {
+            width: 100%;
+            min-width: auto;
+            height: 24px;
+            font-size: 9px;
+            padding: 3px 6px;
+        }
+
+        .empty-state-content {
+            padding: 20px;
+        }
+
+        .empty-state-icon i {
+            font-size: 48px;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+        }
+
+        .empty-state-description {
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .empty-state-button {
+            width: 100%;
+            height: 44px;
+            font-size: 15px;
+        }
+
+        /* Form mobile styles - Updated for popup */
+        .popup {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            max-height: 100vh;
+            border-radius: 0;
+        }
+
+        .popup .user-form-container {
+            padding: 0 12px 16px 12px;
+        }
+
+        .popup .user-form-header {
+            margin-bottom: 20px;
+            padding-top: 12px;
+        }
+
+        .popup .user-form-header h2 {
+            font-size: 18px;
+        }
+
+        .popup .user-form-header p {
+            font-size: 13px;
+        }
+
+        .popup .section-title {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .popup .form-section {
+            margin-bottom: 16px;
+        }
+
+        .popup .item-input-outline .item-inner {
+            margin-bottom: 12px;
+            border-radius: 10px;
+        }
+
+        .popup .item-input-outline input,
+        .popup .item-input-outline select {
+            font-size: 16px; /* Prevent zoom on iOS */
+        }
+
+        .popup .form-actions {
+            padding-top: 16px;
+            margin-top: 20px;
+        }
+
+        .popup .form-actions .button {
+            height: 42px;
+            font-size: 15px;
+        }
+
+        /* Legacy form mobile styles - keeping for compatibility */
+        .user-form-modal {
+            border-radius: 12px 12px 0 0;
+        }
+
+        .user-form-container {
+            padding: 0 8px 16px 8px;
+        }
+
+        .user-form-header {
+            margin-bottom: 24px;
+            padding-top: 12px;
+        }
+
+        .user-form-header h2 {
+            font-size: 18px;
+        }
+
+        .user-form-header p {
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        /* Mobile form input enhancements */
+        .form-input,
+        .form-select {
+            padding: 14px 40px 14px 14px;
+            font-size: 16px; /* Prevent zoom on iOS */
+            border-radius: 10px;
+            border: 2px solid #e2e2e2;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--f7-theme-color);
+            box-shadow: 0 0 0 3px rgba(var(--f7-theme-color-rgb), 0.1);
+        }
+
+        .form-input:hover,
+        .form-select:hover {
+            border-color: #cccccc;
+        }
+
+        /* Legacy form inputs on mobile */
+        .sheet-modal .item-input input,
+        .sheet-modal .item-input select {
+            border: 2px solid #e2e2e2;
+            font-size: 16px; /* Prevent zoom */
+            padding: 12px 14px;
+            border-radius: 8px;
+        }
+
+        .sheet-modal .item-input input:focus,
+        .sheet-modal .item-input select:focus {
+            border-color: var(--f7-theme-color);
+            box-shadow: 0 0 0 3px rgba(var(--f7-theme-color-rgb), 0.1);
+        }
+
+        .sheet-modal .item-input input:hover,
+        .sheet-modal .item-input select:hover {
+            border-color: #cccccc;
+        }
+
+        .input-icon,
+        .select-icon {
+            right: 14px;
+            font-size: 16px;
+        }
+
+        .form-actions {
+            padding-top: 20px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            font-size: 15px;
+        }
+
+        .btn i {
+            font-size: 16px;
+        }
+    }
+
+    /* Very small screens (up to 360px) */
+    @media (max-width: 360px) {
+        .users-header {
+            padding: 12px 8px 8px 8px;
+        }
+
+        .users-table-container {
+            margin: 0 4px 4px 4px;
+        }
+
+        .users-data-table th,
+        .users-data-table td {
+            padding: 10px 6px;
+            font-size: 12px;
+        }
+
+        /* Form very small screen styles */
+        .user-form-container {
+            padding: 0 4px 12px 4px;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 12px 36px 12px 12px;
+            font-size: 16px;
+            border: 2px solid #e2e2e2;
+            border-radius: 8px;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--f7-theme-color);
+            box-shadow: 0 0 0 2px rgba(var(--f7-theme-color-rgb), 0.1);
+        }
+
+        .form-input:hover,
+        .form-select:hover {
+            border-color: #cccccc;
+        }
+
+        /* Popup styles for very small screens */
+        .popup .item-input-outline .item-inner {
+            margin-bottom: 10px;
+            padding: 3px 12px;
+        }
+
+        .popup .item-input-outline input,
+        .popup .item-input-outline select {
+            padding: 6px 0;
+            font-size: 16px;
+        }
+
+        .popup .form-actions .button {
+            height: 40px;
+            font-size: 14px;
+        }
+
+        /* Legacy form inputs on very small screens */
+        .sheet-modal .item-input input,
+        .sheet-modal .item-input select {
+            border: 2px solid #e2e2e2;
+            font-size: 16px;
+            padding: 10px 12px;
+            border-radius: 6px;
+        }
+
+        .sheet-modal .item-input input:focus,
+        .sheet-modal .item-input select:focus {
+            border-color: var(--f7-theme-color);
+            box-shadow: 0 0 0 2px rgba(var(--f7-theme-color-rgb), 0.1);
+        }
+
+        .input-icon,
+        .select-icon {
+            right: 12px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            font-size: 14px;
+        }
+
+        .btn i {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<script>
+    import UserController from "../controllers/users.controller.js";
+
+    export default (props, { $f7, $on }) => {
+        let userController;
+
+        $on("pageInit", async () => {
+            userController = new UserController();
+            await userController.init($f7);
+        });
+
+        $on("pageBeforeRemove", () => {
+            if (userController) {
+                userController.cleanup();
+            }
+        });
+
+        return $render;
+    };
+</script>

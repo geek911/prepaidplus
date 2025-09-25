@@ -1,0 +1,711 @@
+import UserModel from "../../data/models/user.model.js";
+import {
+    GetAllUsersUseCase,
+    GetUserByIdUseCase,
+    CreateUserUseCase,
+    UpdateUserUseCase,
+    DeleteUserUseCase,
+} from "../../usecases/user.usecases.js";
+
+/**
+ * User Controller for managing user CRUD operations
+ */
+export default class UserController {
+    constructor() {
+        this.getAllUsersUseCase = new GetAllUsersUseCase();
+        this.getUserByIdUseCase = new GetUserByIdUseCase();
+        this.createUserUseCase = new CreateUserUseCase();
+        this.updateUserUseCase = new UpdateUserUseCase();
+        this.deleteUserUseCase = new DeleteUserUseCase();
+
+        // Bind methods to preserve context
+        this.loadUsers = this.loadUsers.bind(this);
+        this.showCreateUserModal = this.showCreateUserModal.bind(this);
+        this.showEditUserModal = this.showEditUserModal.bind(this);
+        this.handleCreateUser = this.handleCreateUser.bind(this);
+        this.handleUpdateUser = this.handleUpdateUser.bind(this);
+        this.handleDeleteUser = this.handleDeleteUser.bind(this);
+        this.refreshDataTable = this.refreshDataTable.bind(this);
+    }
+
+    /**
+     * Initialize the users page
+     * @param {Object} app - Framework7 app instance
+     */
+    async init(app) {
+        this.app = app;
+        this.toast = app.toast;
+        this.dialog = app.dialog;
+
+        try {
+            // Show loading indicator
+            this.showLoadingIndicator(true);
+
+            await this.loadUsers();
+            this.initDataTable();
+            this.bindEvents();
+
+            // Hide loading indicator
+            this.showLoadingIndicator(false);
+        } catch (error) {
+            console.error("Error initializing users page:", error);
+            this.showLoadingIndicator(false);
+            this.showError("Failed to load users page");
+        }
+    }
+
+    /**
+     * Cleanup when page is removed
+     */
+    cleanup() {
+        if (this.dataTable) {
+            this.dataTable.destroy();
+        }
+    }
+
+    /**
+     * Show/hide loading indicator
+     * @param {boolean} show - Whether to show or hide the loading indicator
+     */
+    showLoadingIndicator(show) {
+        const loadingElement = document.getElementById("users-loading");
+        if (loadingElement) {
+            loadingElement.style.display = show ? "block" : "none";
+        }
+    }
+
+    /**
+     * Handle logout action
+     */
+    handleLogout() {
+        if (!this.app || !this.app.dialog) return;
+
+        this.app.dialog.confirm(
+            "Are you sure you want to logout?",
+            "Logout",
+            () => {
+                // Clear any stored authentication data
+                localStorage.removeItem("authToken");
+                sessionStorage.clear();
+
+                // Redirect to login
+                if (this.app.views && this.app.views.main) {
+                    this.app.views.main.router.navigate("/login", {
+                        clearPreviousHistory: true,
+                    });
+                }
+            }
+        );
+    }
+
+    /**
+     * Load users from the repository
+     */
+    async loadUsers() {
+        try {
+            this.users = await this.getAllUsersUseCase.execute();
+        } catch (error) {
+            console.error("Error loading users:", error);
+            this.showError("Failed to load users");
+        }
+    }
+
+    /**
+     * Initialize Framework7 DataTable
+     */
+    initDataTable() {
+        const tableData = this.users.map((user) => ({
+            id: user.id,
+            name: user.getFullName(),
+            email: user.email,
+            branch: user.branch,
+            account: user.account,
+            role: user.role,
+            userType: user.userType,
+            group: user.group,
+            createdAt: new Date(user.createdAt).toLocaleDateString(),
+            actions: `
+                <div class="data-table-actions">
+                    <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
+                        <i class="icon f7-icons">pencil</i> Edit
+                    </button>
+                    <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
+                        <i class="icon f7-icons">trash</i> Delete
+                    </button>
+                </div>
+            `,
+        }));
+
+        this.dataTable = this.app.dataTable.create({
+            el: ".users-data-table",
+            searchbar: true,
+            searchbarPlaceholder: "Search users...",
+            searchAll: true,
+            sortable: true,
+            pagination: true,
+            footer: true,
+            header: true,
+            headerActions: false,
+            data: tableData,
+            columns: [
+                {
+                    title: "Name",
+                    key: "name",
+                },
+                {
+                    title: "Email",
+                    key: "email",
+                },
+                {
+                    title: "Branch",
+                    key: "branch",
+                },
+                {
+                    title: "Account",
+                    key: "account",
+                },
+                {
+                    title: "Role",
+                    key: "role",
+                },
+                {
+                    title: "Type",
+                    key: "userType",
+                },
+                {
+                    title: "Group",
+                    key: "group",
+                },
+                {
+                    title: "Created",
+                    key: "createdAt",
+                },
+                {
+                    title: "Actions",
+                    key: "actions",
+                    sortable: false,
+                },
+            ],
+        });
+    }
+
+    /**
+     * Bind event listeners
+     */
+    bindEvents() {
+        // Create user button
+        document.addEventListener("click", (e) => {
+            if (e.target.closest("#create-user-btn")) {
+                this.showCreateUserModal();
+            }
+
+            if (e.target.closest(".edit-user-btn")) {
+                const userId = e.target.closest(".edit-user-btn").dataset.id;
+                this.showEditUserModal(userId);
+            }
+
+            if (e.target.closest(".delete-user-btn")) {
+                const userId = e.target.closest(".delete-user-btn").dataset.id;
+                this.confirmDeleteUser(userId);
+            }
+
+            // Handle logout button
+            if (e.target.closest("#users-action-logout")) {
+                this.handleLogout();
+            }
+
+            // Handle empty state create button
+            if (e.target.closest("#empty-state-create-btn")) {
+                this.showCreateUserModal();
+            }
+        });
+
+        // Form submissions
+        document.addEventListener("submit", (e) => {
+            if (e.target.id === "create-user-form") {
+                e.preventDefault();
+                this.handleCreateUser(e.target);
+            }
+
+            if (e.target.id === "edit-user-form") {
+                e.preventDefault();
+                this.handleUpdateUser(e.target);
+            }
+        });
+    }
+
+    /**
+     * Show create user modal
+     */
+    showCreateUserModal() {
+        const modalHtml = `
+            <div class="popup" id="create-user-popup">
+                <div class="view">
+                    <div class="page">
+                        <div class="navbar">
+                            <div class="navbar-bg"></div>
+                            <div class="navbar-inner">
+                                <div class="left">
+                                    <a class="link popup-close">
+                                        <i class="icon f7-icons">xmark</i>
+                                    </a>
+                                </div>
+                                <div class="title">Create New User</div>
+                                <div class="right">
+                                    <a class="link popup-close">Done</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="page-content">
+                            <div class="user-form-container">
+                                <div class="user-form-header">
+                                    <h2>Add New User</h2>
+                                    <p>Fill in the user information below</p>
+                                </div>
+                                
+                                <form id="create-user-form" class="list list-strong-ios list-dividers-ios list-outline-ios">
+                                    <ul>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">First Name</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="text" name="firstName" required placeholder="Enter first name" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Last Name</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="text" name="lastName" required placeholder="Enter last name" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Email Address</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="email" name="email" required placeholder="Enter email address" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Branch</div>
+                                                    <div class="item-input-wrap">
+                                                        <select name="branch" required>
+                                                            <option value="">Select branch</option>
+                                                            <option value="gaborone">Gaborone</option>
+                                                            <option value="francistown">Francistown</option>
+                                                            <option value="maun">Maun</option>
+                                                            <option value="kasane">Kasane</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Account Number</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="text" name="account" required placeholder="Enter account number" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Role</div>
+                                                    <div class="item-input-wrap">
+                                                        <select name="role" required>
+                                                            <option value="">Select role</option>
+                                                            <option value="Administrator">Administrator</option>
+                                                            <option value="Supervisor">Supervisor</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">User Type</div>
+                                                    <div class="item-input-wrap">
+                                                        <select name="userType" required>
+                                                            <option value="">Select user type</option>
+                                                            <option value="PrepaidPlus">PrepaidPlus</option>
+                                                            <option value="Merchant">Merchant</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Group</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="text" name="group" placeholder="Enter group" value="PrepaidPlus" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="item-content item-input">
+                                                <div class="item-inner">
+                                                    <div class="item-title item-label">Password</div>
+                                                    <div class="item-input-wrap">
+                                                        <input type="password" name="password" required placeholder="Enter password" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </form>
+
+                                <div class="block block-strong grid grid-cols-2 grid-gap form-actions">
+                                    <button type="button" class="button button-large button-outline popup-close">Cancel</button>
+                                    <button type="submit" form="create-user-form" class="button button-large button-fill">
+                                        <i class="icon f7-icons">plus</i>
+                                        <span>Create User</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const modal = this.app.popup.create({
+            content: modalHtml,
+            on: {
+                closed: function () {
+                    this.destroy();
+                },
+            },
+        });
+
+        modal.open();
+    }
+
+    /**
+     * Show edit user modal
+     */
+    async showEditUserModal(userId) {
+        try {
+            const user = await this.getUserByIdUseCase.execute(userId);
+            if (!user) {
+                this.showError("User not found");
+                return;
+            }
+
+            const modalHtml = `
+                <div class="popup" id="edit-user-popup">
+                    <div class="view">
+                        <div class="page">
+                            <div class="navbar">
+                                <div class="navbar-bg"></div>
+                                <div class="navbar-inner">
+                                    <div class="left">
+                                        <a class="link popup-close">
+                                            <i class="icon f7-icons">xmark</i>
+                                        </a>
+                                    </div>
+                                    <div class="title">Edit User</div>
+                                    <div class="right">
+                                        <a class="link popup-close">Done</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="page-content">
+                                <div class="user-form-container">
+                                    <div class="user-form-header">
+                                        <h2>Edit User</h2>
+                                        <p>Update user information</p>
+                                    </div>
+                                    
+                                    <form id="edit-user-form" class="list list-strong-ios list-dividers-ios list-outline-ios" data-user-id="${user.id}">
+                                        <ul>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">First Name</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="text" name="firstName" required placeholder="Enter first name" value="${user.firstName}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Last Name</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="text" name="lastName" required placeholder="Enter last name" value="${user.lastName}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Email Address</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="email" name="email" required placeholder="Enter email address" value="${user.email}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Branch</div>
+                                                        <div class="item-input-wrap">
+                                                            <select name="branch" required>
+                                                                <option value="">Select branch</option>
+                                                                <option value="gaborone" ${user.branch === "gaborone" ? "selected" : ""}>Gaborone</option>
+                                                                <option value="francistown" ${user.branch === "francistown" ? "selected" : ""}>Francistown</option>
+                                                                <option value="maun" ${user.branch === "maun" ? "selected" : ""}>Maun</option>
+                                                                <option value="kasane" ${user.branch === "kasane" ? "selected" : ""}>Kasane</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Account Number</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="text" name="account" required placeholder="Enter account number" value="${user.account}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Role</div>
+                                                        <div class="item-input-wrap">
+                                                            <select name="role" required>
+                                                                <option value="">Select role</option>
+                                                                <option value="Administrator" ${user.role === "Administrator" ? "selected" : ""}>Administrator</option>
+                                                                <option value="Supervisor" ${user.role === "Supervisor" ? "selected" : ""}>Supervisor</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">User Type</div>
+                                                        <div class="item-input-wrap">
+                                                            <select name="userType" required>
+                                                                <option value="">Select user type</option>
+                                                                <option value="PrepaidPlus" ${user.userType === "PrepaidPlus" ? "selected" : ""}>PrepaidPlus</option>
+                                                                <option value="Merchant" ${user.userType === "Merchant" ? "selected" : ""}>Merchant</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Group</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="text" name="group" placeholder="Enter group" value="${user.group}" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <div class="item-content item-input">
+                                                    <div class="item-inner">
+                                                        <div class="item-title item-label">Password</div>
+                                                        <div class="item-input-wrap">
+                                                            <input type="password" name="password" placeholder="Leave empty to keep current password" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </form>
+
+                                    <div class="block block-strong grid grid-cols-2 grid-gap form-actions">
+                                        <button type="button" class="button button-large button-outline popup-close">Cancel</button>
+                                        <button type="submit" form="edit-user-form" class="button button-large button-fill">
+                                            <i class="icon f7-icons">checkmark</i>
+                                            <span>Update User</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = this.app.popup.create({
+                content: modalHtml,
+                on: {
+                    closed: function () {
+                        this.destroy();
+                    },
+                },
+            });
+
+            modal.open();
+        } catch (error) {
+            console.error("Error showing edit modal:", error);
+            this.showError("Failed to load user details");
+        }
+    }
+
+    /**
+     * Handle create user form submission
+     */
+    async handleCreateUser(form) {
+        try {
+            const formData = new FormData(form);
+            const userData = {};
+
+            for (let [key, value] of formData.entries()) {
+                userData[key] = value;
+            }
+
+            const user = new UserModel(userData);
+            await this.createUserUseCase.execute(user);
+
+            this.showSuccess("User created successfully");
+            this.app.sheet.close();
+            await this.refreshDataTable();
+        } catch (error) {
+            console.error("Error creating user:", error);
+            this.showError(error.message);
+        }
+    }
+
+    /**
+     * Handle update user form submission
+     */
+    async handleUpdateUser(form) {
+        try {
+            const userId = form.dataset.userId;
+            const formData = new FormData(form);
+            const userData = {};
+
+            for (let [key, value] of formData.entries()) {
+                if (key === "password" && !value.trim()) {
+                    continue; // Skip empty password
+                }
+                userData[key] = value;
+            }
+
+            const user = new UserModel(userData);
+            await this.updateUserUseCase.execute(userId, user);
+
+            this.showSuccess("User updated successfully");
+            this.app.sheet.close();
+            await this.refreshDataTable();
+        } catch (error) {
+            console.error("Error updating user:", error);
+            this.showError(error.message);
+        }
+    }
+
+    /**
+     * Confirm user deletion
+     */
+    confirmDeleteUser(userId) {
+        this.dialog.confirm(
+            "Are you sure you want to delete this user?",
+            "Delete User",
+            () => this.handleDeleteUser(userId)
+        );
+    }
+
+    /**
+     * Handle user deletion
+     */
+    async handleDeleteUser(userId) {
+        try {
+            await this.deleteUserUseCase.execute(userId);
+            this.showSuccess("User deleted successfully");
+            await this.refreshDataTable();
+        } catch (error) {
+            console.error("Error deleting user:", error);
+            this.showError(error.message);
+        }
+    }
+
+    /**
+     * Refresh the data table
+     */
+    async refreshDataTable() {
+        await this.loadUsers();
+
+        const tableData = this.users.map((user) => ({
+            id: user.id,
+            name: user.getFullName(),
+            email: user.email,
+            branch: user.branch,
+            account: user.account,
+            role: user.role,
+            userType: user.userType,
+            group: user.group,
+            createdAt: new Date(user.createdAt).toLocaleDateString(),
+            actions: `
+                <div class="data-table-actions">
+                    <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
+                        <i class="icon f7-icons">pencil</i> Edit
+                    </button>
+                    <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
+                        <i class="icon f7-icons">trash</i> Delete
+                    </button>
+                </div>
+            `,
+        }));
+
+        this.dataTable.replaceData(tableData);
+    }
+
+    /**
+     * Show success message
+     */
+    showSuccess(message) {
+        this.toast
+            .create({
+                text: message,
+                position: "top",
+                closeTimeout: 3000,
+                cssClass: "color-green",
+            })
+            .open();
+    }
+
+    /**
+     * Show error message
+     */
+    showError(message) {
+        this.toast
+            .create({
+                text: message,
+                position: "top",
+                closeTimeout: 5000,
+                cssClass: "color-red",
+            })
+            .open();
+    }
+}

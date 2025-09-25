@@ -282,8 +282,5 @@ app.on("init", function () {
     });
 });
 
-
-app.on("click", function () {
-
-});
+app.on("click", function () {});
 container.register();

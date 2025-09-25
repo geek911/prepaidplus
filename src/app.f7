@@ -103,7 +103,7 @@
                                         class="accordion-item-content"
                                         style="padding-left: 20px !important"
                                     >
-                                        <a href="/" class="panel-close"
+                                        <a href="/users" class="panel-close"
                                             >Users</a
                                         >
                                     </div>
