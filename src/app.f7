@@ -142,7 +142,7 @@
         </div>
 
         <!-- Your main view, should have "view-main" class -->
-        <div class="view view-main view-init safe-areas" data-url="/"></div>
+        <div class="view view-main view-init safe-areas"></div>
 
         <!-- Login Screen (kept here for now to avoid blank/white app while injection is debugged)
              The canonical template also lives at src/features/auth/presentation/templates/auth.f7 -->
