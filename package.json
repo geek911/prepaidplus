@@ -8,7 +8,7 @@
   "scripts": {
     "format": "prettier --write src",
     "format:check": "prettier --check src",
-  "test": "vitest --config vitest.config.js",
+    "test": "vitest --config vitest.config.js",
     "lint": "eslint src",
     "check": "npm run format:check && npm run lint",
     "start": "npm run dev",
@@ -47,6 +47,7 @@
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-jsdoc": "^50.6.3",
     "eslint-plugin-prettier": "^5.2.3",
+    "glob": "^11.0.3",
     "globals": "^16.0.0",
     "jsdom": "^27.0.0",
     "postcss-preset-env": "^10.1.3",

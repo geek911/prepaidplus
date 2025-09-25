@@ -6,6 +6,7 @@ import {
     UpdateUserUseCase,
     DeleteUserUseCase,
 } from "../../usecases/user.usecases.js";
+import { loadTemplate, injectCSS, renderTemplate } from "../../../shared/utils/template-loader.js";
 
 /**
  * User Controller for managing user CRUD operations
@@ -19,6 +20,10 @@ export default class UserController {
         this.updateUserUseCase = new UpdateUserUseCase();
         this.deleteUserUseCase = new DeleteUserUseCase();
 
+        // Load templates
+        this.userRowTemplate = null;
+        this.initializeTemplates();
+
         // Bind methods to preserve context
         this.loadUsers = this.loadUsers.bind(this);
         this.showCreateUserModal = this.showCreateUserModal.bind(this);
@@ -27,6 +32,20 @@ export default class UserController {
         this.handleUpdateUser = this.handleUpdateUser.bind(this);
         this.handleDeleteUser = this.handleDeleteUser.bind(this);
         this.refreshDataTable = this.refreshDataTable.bind(this);
+    }
+
+    /**
+     * Initialize templates
+     */
+    initializeTemplates() {
+        try {
+            this.userRowTemplate = loadTemplate('./features/users/presentation/templates/user-table-row.f7');
+            if (this.userRowTemplate.css) {
+                injectCSS(this.userRowTemplate.css, 'user-table-row-styles');
+            }
+        } catch (error) {
+            console.error('Error loading user templates:', error);
+        }
     }
 
     /**
@@ -176,28 +195,50 @@ export default class UserController {
         tbody.innerHTML = '';
 
         this.users.forEach(user => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${user.getFullName()}</td>
-                <td>${user.email}</td>
-                <td class="tablet-only">${user.branch}</td>
-                <td class="tablet-only">${user.account}</td>
-                <td>${user.role}</td>
-                <td class="desktop-only">${user.userType}</td>
-                <td class="desktop-only">${user.group}</td>
-                <td class="desktop-only">${new Date(user.createdAt).toLocaleDateString()}</td>
-                <td class="actions-column">
-                    <div class="data-table-actions">
-                        <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
-                            <i class="icon f7-icons">pencil</i> Edit
-                        </button>
-                        <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
-                            <i class="icon f7-icons">trash</i> Delete
-                        </button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(row);
+            if (this.userRowTemplate && this.userRowTemplate.html) {
+                // Use template with data
+                const rowData = {
+                    id: user.id,
+                    fullName: user.getFullName(),
+                    email: user.email,
+                    branch: user.branch,
+                    account: user.account,
+                    role: user.role,
+                    userType: user.userType,
+                    group: user.group,
+                    createdAt: new Date(user.createdAt).toLocaleDateString()
+                };
+
+                const renderedRow = renderTemplate(this.userRowTemplate.html, rowData);
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = renderedRow;
+                const row = tempDiv.firstElementChild;
+                tbody.appendChild(row);
+            } else {
+                // Fallback to inline HTML if template fails to load
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.getFullName()}</td>
+                    <td>${user.email}</td>
+                    <td class="tablet-only">${user.branch}</td>
+                    <td class="tablet-only">${user.account}</td>
+                    <td>${user.role}</td>
+                    <td class="desktop-only">${user.userType}</td>
+                    <td class="desktop-only">${user.group}</td>
+                    <td class="desktop-only">${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td class="actions-column">
+                        <div class="data-table-actions">
+                            <button class="button button-small button-fill edit-user-btn" data-id="${user.id}">
+                                <i class="icon f7-icons">pencil</i> Edit
+                            </button>
+                            <button class="button button-small button-fill color-red delete-user-btn" data-id="${user.id}">
+                                <i class="icon f7-icons">trash</i> Delete
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            }
         });
     }    /**
      * Bind event listeners

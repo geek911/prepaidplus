@@ -5,11 +5,35 @@ import LoginUseCase from "../../usecases/login.usecase";
 import LogoutUseCase from "../../usecases/logout.usecase";
 import VerifyLoginUseCase from "../../usecases/verify-auth.usecase";
 import ForgotPasswordUseCase from "../../usecases/forgot-password.usecase";
+import { loadTemplate, injectCSS, renderTemplate } from "../../../shared/utils/template-loader.js";
 
 export default class AuthController {
     constructor(app) {
         this.app = app;
+        this.overlayTemplate = null;
+        this.statusBannerTemplate = null;
+        this.initializeTemplates();
         this.init();
+    }
+
+    /**
+     * Initialize templates
+     */
+    initializeTemplates() {
+        try {
+            this.overlayTemplate = loadTemplate('./features/auth/presentation/templates/auth-overlay.f7');
+            this.statusBannerTemplate = loadTemplate('./features/auth/presentation/templates/auth-status-banner.f7');
+
+            // Inject CSS
+            if (this.overlayTemplate.css) {
+                injectCSS(this.overlayTemplate.css, 'auth-overlay-styles');
+            }
+            if (this.statusBannerTemplate.css) {
+                injectCSS(this.statusBannerTemplate.css, 'auth-status-banner-styles');
+            }
+        } catch (error) {
+            console.error('Error loading auth templates:', error);
+        }
     }
 
     init() {
@@ -138,15 +162,22 @@ export default class AuthController {
                 // Ensure overlay behind the cloned login screen
                 let overlay = document.getElementById("auth-login-overlay");
                 if (!overlay) {
-                    overlay = document.createElement("div");
-                    overlay.id = "auth-login-overlay";
-                    overlay.style.position = "fixed";
-                    overlay.style.left = "0";
-                    overlay.style.top = "0";
-                    overlay.style.width = "100%";
-                    overlay.style.height = "100%";
-                    overlay.style.background = "rgba(0,0,0,0.5)";
-                    overlay.style.zIndex = "2147483646";
+                    if (this.overlayTemplate && this.overlayTemplate.html) {
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = this.overlayTemplate.html;
+                        overlay = tempDiv.firstElementChild;
+                    } else {
+                        // Fallback to inline creation
+                        overlay = document.createElement("div");
+                        overlay.id = "auth-login-overlay";
+                        overlay.style.position = "fixed";
+                        overlay.style.left = "0";
+                        overlay.style.top = "0";
+                        overlay.style.width = "100%";
+                        overlay.style.height = "100%";
+                        overlay.style.background = "rgba(0,0,0,0.5)";
+                        overlay.style.zIndex = "2147483646";
+                    }
                 }
                 // attach overlay if not present
                 if (!document.getElementById("auth-login-overlay")) {
@@ -168,20 +199,32 @@ export default class AuthController {
         try {
             let el = document.getElementById("auth-status-banner");
             if (!el) {
-                el = document.createElement("div");
-                el.id = "auth-status-banner";
-                el.style.position = "fixed";
-                el.style.right = "12px";
-                el.style.top = "12px";
-                el.style.padding = "8px 12px";
-                el.style.background = "rgba(0,0,0,0.7)";
-                el.style.color = "#fff";
-                el.style.zIndex = "2147483648";
-                el.style.borderRadius = "4px";
-                el.style.fontSize = "12px";
+                if (this.statusBannerTemplate && this.statusBannerTemplate.html) {
+                    const renderedBanner = renderTemplate(this.statusBannerTemplate.html, {
+                        statusText: `Auth: ${text}`
+                    });
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = renderedBanner;
+                    el = tempDiv.firstElementChild;
+                } else {
+                    // Fallback to inline creation
+                    el = document.createElement("div");
+                    el.id = "auth-status-banner";
+                    el.style.position = "fixed";
+                    el.style.right = "12px";
+                    el.style.top = "12px";
+                    el.style.padding = "8px 12px";
+                    el.style.background = "rgba(0,0,0,0.7)";
+                    el.style.color = "#fff";
+                    el.style.zIndex = "2147483648";
+                    el.style.borderRadius = "4px";
+                    el.style.fontSize = "12px";
+                    el.textContent = `Auth: ${text}`;
+                }
                 document.body.appendChild(el);
+            } else {
+                el.textContent = `Auth: ${text}`;
             }
-            el.textContent = `Auth: ${text}`;
         } catch (err) {
             // ignore DOM errors
             console.error("AuthController.updateStatus failed:", err);

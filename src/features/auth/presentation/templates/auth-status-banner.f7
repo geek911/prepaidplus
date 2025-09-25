@@ -1,0 +1,23 @@
+<template>
+    <div id="auth-status-banner" class="auth-status-banner">{{statusText}}</div>
+</template>
+
+<style>
+    .auth-status-banner {
+        position: fixed;
+        right: 12px;
+        top: 12px;
+        padding: 8px 12px;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        z-index: 2147483648;
+        border-radius: 4px;
+        font-size: 12px;
+        transition: opacity 0.3s ease;
+    }
+
+    .auth-status-banner.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+</style>

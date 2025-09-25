@@ -1,0 +1,218 @@
+<template>
+    <div class="view" id="view-users">
+        <div class="page" data-name="users">
+            <div class="navbar">
+                <div class="navbar-bg"></div>
+                <div class="navbar-inner">
+                    <div class="title">Users Management</div>
+                    <div class="right">
+                        <a class="button button-fill" id="create-user-btn">
+                            <i class="icon f7-icons">plus</i> Create User
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="page-content">
+                <div class="users-table-container">
+                    <div class="data-table users-data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="label-cell">Name</th>
+                                    <th class="label-cell">Email</th>
+                                    <th class="label-cell tablet-only">
+                                        Branch
+                                    </th>
+                                    <th class="label-cell tablet-only">
+                                        Account
+                                    </th>
+                                    <th class="label-cell">Role</th>
+                                    <th class="label-cell desktop-only">
+                                        Type
+                                    </th>
+                                    <th class="label-cell desktop-only">
+                                        Group
+                                    </th>
+                                    <th class="label-cell desktop-only">
+                                        Created
+                                    </th>
+                                    <th class="label-cell actions-column">
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="empty-state" id="users-empty-state">
+                    <div class="empty-state-content">
+                        <i class="icon f7-icons">person_3</i>
+                        <h3>No Users Found</h3>
+                        <p>Get started by creating your first user.</p>
+                        <button
+                            class="button button-fill"
+                            id="create-first-user-btn"
+                        >
+                            <i class="icon f7-icons">plus</i> Create User
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style>
+    /* Test-specific CSS for state management */
+    .test-users-page {
+        /* Base visibility states */
+        .empty-state {
+            display: none;
+        }
+
+        .users-table-container {
+            display: block;
+        }
+
+        /* State modifiers */
+        &.show-empty-state {
+            .empty-state {
+                display: block;
+            }
+
+            .users-table-container {
+                display: none;
+            }
+        }
+
+        &.hide-empty-state {
+            .empty-state {
+                display: none;
+            }
+
+            .users-table-container {
+                display: block;
+            }
+        }
+    }
+
+    /* Responsive table classes */
+    @media (max-width: 1024px) {
+        .desktop-only {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .tablet-only {
+            display: none !important;
+        }
+    }
+
+    /* Table styling for tests */
+    .users-data-table {
+        width: 100%;
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            font-weight: 600;
+            background-color: #f5f5f5;
+        }
+
+        .actions-column {
+            text-align: center;
+
+            .data-table-actions {
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+                align-items: center;
+
+                .button {
+                    padding: 4px 8px;
+                    font-size: 12px;
+                    border: none;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+
+                    &.button-fill {
+                        background-color: #007aff;
+                        color: white;
+                    }
+
+                    &.color-red {
+                        background-color: #ff3b30;
+                        color: white;
+                    }
+
+                    .icon {
+                        font-size: 12px;
+                    }
+                }
+            }
+        }
+    }
+
+    /* Empty state styling */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+
+        .empty-state-content {
+            max-width: 300px;
+            margin: 0 auto;
+
+            .icon {
+                font-size: 48px;
+                color: #999;
+                margin-bottom: 16px;
+            }
+
+            h3 {
+                margin: 0 0 8px 0;
+                color: #333;
+                font-size: 18px;
+            }
+
+            p {
+                margin: 0 0 24px 0;
+                color: #666;
+                font-size: 14px;
+            }
+
+            .button {
+                padding: 12px 24px;
+                background-color: #007aff;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 14px;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+
+                .icon {
+                    font-size: 16px;
+                }
+            }
+        }
+    }
+</style>

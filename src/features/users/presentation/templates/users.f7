@@ -56,7 +56,7 @@
             </div>
 
             <!-- Loading indicator -->
-            <div id="users-loading" class="users-loading" style="display: none">
+            <div id="users-loading" class="users-loading hidden">
                 <div class="preloader"></div>
                 <p>Loading users...</p>
             </div>
@@ -100,11 +100,7 @@
             </div>
 
             <!-- Empty state -->
-            <div
-                id="users-empty-state"
-                class="users-empty-state"
-                style="display: none"
-            >
+            <div id="users-empty-state" class="users-empty-state hidden">
                 <div class="empty-state-content">
                     <div class="empty-state-icon">
                         <i class="icon f7-icons">person_3</i>
@@ -131,6 +127,11 @@
     /* ===== BASE STYLES ===== */
     .page[data-name="users"] {
         background-color: var(--f7-page-bg-color);
+    }
+
+    /* ===== UTILITY CLASSES ===== */
+    .hidden {
+        display: none !important;
     }
 
     /* ===== NAVBAR CONSISTENCY ===== */

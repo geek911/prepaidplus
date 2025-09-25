@@ -1,0 +1,67 @@
+<template>
+    <tr class="user-row">
+        <td class="user-name">{{fullName}}</td>
+        <td class="user-email">{{email}}</td>
+        <td class="user-branch tablet-only">{{branch}}</td>
+        <td class="user-account tablet-only">{{account}}</td>
+        <td class="user-role">{{role}}</td>
+        <td class="user-type desktop-only">{{userType}}</td>
+        <td class="user-group desktop-only">{{group}}</td>
+        <td class="user-created desktop-only">{{createdAt}}</td>
+        <td class="actions-column">
+            <div class="data-table-actions">
+                <button
+                    class="button button-small button-fill edit-user-btn"
+                    data-id="{{id}}"
+                >
+                    <i class="icon f7-icons">pencil</i> Edit
+                </button>
+                <button
+                    class="button button-small button-fill color-red delete-user-btn"
+                    data-id="{{id}}"
+                >
+                    <i class="icon f7-icons">trash</i> Delete
+                </button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<style>
+    .user-row {
+        transition: background-color 0.2s ease;
+    }
+
+    .user-row:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .data-table-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .data-table-actions .button {
+        min-width: auto;
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .data-table-actions .icon {
+        margin-right: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .tablet-only {
+            display: none;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .desktop-only {
+            display: none;
+        }
+    }
+</style>

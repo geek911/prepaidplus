@@ -1,5 +1,5 @@
 <template>
-    <div class="page" data-name="reports" style="overflow: auto">
+    <div class="page reports-page" data-name="reports">
         <div class="navbar">
             <div class="navbar-bg"></div>
             <div class="navbar-inner">
@@ -15,44 +15,65 @@
                     </a>
                 </div>
                 <div class="title">Reports</div>
-                <div
-                    class="right"
-                    style="display: flex; align-items: center; gap: 8px"
-                >
+                <div class="right reports-navbar-right">
                     <a href="#" class="link icon-only" aria-label="Profile">
                         <i class="icon f7-icons">person_crop_circle</i>
                     </a>
                     <button
                         type="button"
                         id="home-action-logout"
-                        class="button button-small"
-                        style="
-                            height: 34px;
-                            line-height: 18px;
-                            padding: 6px 8px;
-                            border-radius: 6px;
-                        "
+                        class="button button-small reports-logout-btn"
                         aria-label="Logout"
                     >
-                        <i class="icon f7-icons" style="font-size: 16px"
+                        <i class="icon f7-icons reports-logout-icon"
                             >arrow_right_circle</i
                         >
-                        <span style="margin-left: 6px; font-size: 13px"
-                            >Logout</span
-                        >
+                        <span class="reports-logout-text">Logout</span>
                     </button>
                 </div>
             </div>
         </div>
 
         <div class="page-content">
-            <di class="block block-strong">
+            <div class="block block-strong">
                 <p>This is the Reports page.</p>
                 <p>Content goes here.</p>
-            </di>
+            </div>
         </div>
     </div>
 </template>
+
+<style>
+    /* Reports page styles */
+    .reports-page {
+        overflow: auto;
+    }
+
+    /* Navbar right section */
+    .reports-navbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Logout button styles */
+    .reports-logout-btn {
+        height: 34px;
+        line-height: 18px;
+        padding: 6px 8px;
+        border-radius: 6px;
+    }
+
+    .reports-logout-icon {
+        font-size: 16px;
+    }
+
+    .reports-logout-text {
+        margin-left: 6px;
+        font-size: 13px;
+    }
+</style>
+
 <script>
     export default () => {
         return $render;

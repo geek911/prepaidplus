@@ -14,11 +14,7 @@
                                 <img
                                     src="/assets/images/logo.svg"
                                     alt="PrepaidPlus Logo"
-                                    style="
-                                        width: 140px;
-                                        height: auto;
-                                        margin-top: 7px;
-                                    "
+                                    class="navbar-logo"
                                 />
                             </div>
                         </div>
@@ -37,16 +33,14 @@
                                         <a href="#">Merchants</a>
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Overview</a
                                         >
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Create</a
@@ -58,8 +52,7 @@
                                         <a href="#">Deposits</a>
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Overview</a
@@ -71,16 +64,14 @@
                                         <a href="#">Reports</a>
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Overview</a
                                         >
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Transactions</a
@@ -92,32 +83,28 @@
                                         <a href="#">Admin</a>
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Overview</a
                                         >
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/users" class="panel-close"
                                             >Users</a
                                         >
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Triggers</a
                                         >
                                     </div>
                                     <div
-                                        class="accordion-item-content"
-                                        style="padding-left: 20px !important"
+                                        class="accordion-item-content accordion-sub-item"
                                     >
                                         <a href="/" class="panel-close"
                                             >Authorisation</a
@@ -220,6 +207,25 @@
         </div>
     </div>
 </template>
+
+<style>
+    /* App navigation styles */
+    .navbar-logo {
+        width: 140px;
+        height: auto;
+        margin-top: 7px;
+    }
+
+    .accordion-sub-item {
+        padding-left: 20px !important;
+    }
+
+    /* Admin menu item visibility */
+    .accordion-item.hidden {
+        display: none !important;
+    }
+</style>
+
 <script>
     import AuthTemplate from "./features/auth/presentation/templates/auth.f7";
 
